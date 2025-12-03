@@ -1,0 +1,2288 @@
+/* ======================================= */
+/* === CHUYỂN THÀNH IN HOA === */
+/* ======================================= */
+/* ======================================= */
+/* === MODERN HEADER REDESIGN === */
+/* ======================================= */
+
+/* RESET & BASE */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Lora', ui-sans-serif, system-ui, sans-serif;
+}
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+    background: var(--color-bg);
+    width: 100%;
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* ======================================= */
+/* === TOPBAR - GRADIENT MODERN === */
+/* ======================================= */
+.topbar {
+    background: linear-gradient(135deg, var(--color-brand-dark) 0%, #1a1a1a 100%);
+    color: var(--color-white);
+    padding: 10px 0;
+    font-size: 13px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Subtle animated gradient overlay */
+.topbar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+    animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+    to { left: 100%; }
+}
+
+.topbar .container-fluid {
+    max-width: 100%;
+    margin: 0;
+    padding: 0 30px;
+    position: relative;
+    z-index: 1;
+}
+
+.welcome-text {
+    color: var(--color-white);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+.welcome-text strong {
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: var(--color-white);
+}
+
+.top-links a {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    margin-right: 20px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-size: 12px;
+    position: relative;
+}
+
+.top-links a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 1px;
+    bottom: -2px;
+    left: 50%;
+    background: var(--color-white);
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+    
+}
+
+.top-links a:hover {
+    color: var(--color-white);
+    text-decoration: none !important;
+}
+
+
+
+.top-links span {
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 12px;
+}
+
+/* ======================================= */
+/* === MAIN HEADER === */
+/* ======================================= */
+.header {
+    background: var(--color-bg);
+    width: 100%;
+}
+
+.main-nav {
+    max-width: 100%;
+    margin: 0;
+    padding: 0 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 80px;
+}
+
+/* ======================================= */
+/* === LOGO - ENHANCED === */
+/* ======================================= */
+.logo {
+    flex-shrink: 0;
+    width: 90px;
+    height: 40px;
+    transition: transform 0.3s ease;
+}
+
+.logo:hover {
+    transform: scale(1.05);
+}
+
+.logo a {
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+}
+
+.logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+/* ======================================= */
+/* === NAVIGATION MENU - MODERN === */
+/* ======================================= */
+.nav-menu {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    gap: 8px;
+    margin-top: 20px;
+    margin-left: 100px;
+}
+
+.nav-item {
+    position: relative;
+}
+
+.nav-link {
+    color: var(--color-text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 16.5px;
+    padding: 10px 18px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    display: block;
+    border-radius: 8px;
+}
+
+/* Hover effect */
+.nav-link:hover {
+    color: var(--color-text);
+    background: transparent;
+}
+
+/* Modern underline effect */
+.nav-link::before {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 3px;
+    bottom: 5px;
+    left: 50%;
+    background: var(--color-brand-dark);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateX(-50%);
+    border-radius: 2px;
+}
+
+.nav-link:hover::before {
+    width: 70%;
+}
+
+/* Active state - IMPORTANT */
+.nav-item.active .nav-link {
+    color: var(--color-text);
+    background: transparent;
+    font-weight: 700;
+}
+
+.nav-item.active .nav-link::before {
+    width: 70%;
+    background: var(--color-brand-dark);
+}
+
+/* ======================================= */
+/* === MEGA DROPDOWN - MODERN === */
+/* ======================================= */
+.mega-dropdown-container {
+    position: fixed;
+    top: 120px;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-20px);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 10000;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    border-top: 1.5px solid var(--color-brand-dark);
+}
+
+.mega-dropdown-container.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.mega-close-btn {
+    position: absolute;
+    top: 25px;
+    right: 35px;
+    background: var(--color-brand-dark);
+    border: none;
+    color: var(--color-white);
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 1020;
+    transition: all 0.3s ease;
+    padding: 10px;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.mega-close-btn:hover {
+    background: var(--color-brand);
+    transform: rotate(90deg) scale(1.1);
+    box-shadow: 0 6px 20px rgba(18, 44, 79, 0.4);
+}
+
+.mega-content-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 40px 50px;
+}
+
+.mega-content-item {
+    display: none;
+    animation: fadeInUp 0.4s ease;
+}
+
+.mega-content-item.active {
+    display: block;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ======================================= */
+/* === MEGA CATEGORIES - CLEAN MODERN === */
+/* ======================================= */
+.mega-categories {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 70px;
+}
+
+.mega-category {
+    position: relative;
+}
+
+.category-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 20px;
+    padding-left: 16px;
+    position: relative;
+}
+
+.category-title::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    background: var(--color-brand-dark);
+    border-radius: 1px;
+}
+.category-items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.category-items li {
+    margin-bottom: 0;
+}
+
+.category-items a {
+    display: block;
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 16px;
+    border-radius: 6px;
+    transition: all 0.25s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    position: relative;
+    overflow: hidden;
+    background: transparent;
+    text-align: left;
+}
+
+/* Professional hover effect - slide background */
+.category-items a::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 100%;
+    background: var(--color-brand-dark);
+    transition: width 0.3s ease;
+    z-index: -1;
+}
+
+.category-items a:hover {
+    color: var(--color-white);
+    padding-left: 20px;
+    transform: translateX(0);
+}
+
+.category-items a:hover::before {
+    width: 100%;
+}
+
+/* ======================================= */
+/* === SEARCH BAR - MODERN === */
+/* ======================================= */
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.search-form {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-container {
+    position: relative;
+    width: 100%;
+}
+
+.search-form input {
+    padding: 8px 35px 8px 20px !important;
+    border: 2px solid var(--color-border);
+    outline: none;
+    transition: all 0.3s ease;
+    width: 250px;
+    line-height: 1.4;
+    border-radius: 50px;
+    font-size: 15.5px !important;
+    background: var(--color-bg);
+}
+
+.search-form input:focus {
+    border-color: var(--color-brand-dark);
+    box-shadow: 0 0 0 4px rgba(18, 44, 79, 0.1);
+    width: 235px;
+}
+
+.search-form button {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--color-text-secondary);
+    font-size: 16.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 5;
+}
+
+.search-form button:hover {
+    color: var(--color-brand-dark);
+    transform: translateY(-50%) scale(1.1);
+}
+
+/* Search Loading */
+.search-loading {
+    position: absolute;
+    right: 50px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+}
+
+/* Search Dropdown */
+.search-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    right: 0;
+    background: var(--color-bg);
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    max-height: 500px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+    animation: slideDown 0.3s ease-out;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.search-results {
+    padding: 10px;
+}
+
+.search-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    color: inherit;
+}
+
+.search-item:hover {
+    background: linear-gradient(90deg, rgba(18, 44, 79, 0.05) 0%, transparent 100%);
+    transform: translateX(5px);
+}
+
+.search-item-image {
+    width: 65px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid var(--color-border);
+}
+
+.search-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.search-item-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 5px 0;
+    color: var(--color-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.search-item-category {
+    font-size: 12px;
+    color: var(--color-text-light);
+    margin-bottom: 6px;
+}
+
+.search-highlight {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+    font-weight: 600;
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+
+.search-empty,
+.search-error {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--color-text-light);
+}
+
+.search-empty i,
+.search-error i {
+    font-size: 52px;
+    margin-bottom: 15px;
+    opacity: 0.3;
+}
+
+/* ======================================= */
+/* === ICONS - MODERN === */
+/* ======================================= */
+.icons {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.icons a {
+    color: #333;
+    font-size: 20px;
+    text-decoration: none;
+    padding: 10px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.icons a:hover {
+    color: var(--color-brand);
+    background: var(--color-brand-light);
+    transform: translateY(-2px);
+    text-decoration: none;
+}
+
+/* ======================================= */
+/* === DROPDOWN === */
+/* ======================================= */
+.header-avatar-toggle .header-avatar-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--color-border-dark);
+}
+
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    border-radius: 10px;
+    padding: 10px 0;
+    margin: 10px -25px 0 0px !important;
+    min-width: 360px;
+    overflow: hidden;
+}
+
+.dropdown-item {
+    padding: 10px 15px;
+    transition: all 0.3s ease;
+    border-radius: 0;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+}
+
+.dropdown-item:hover {
+    background: var(--color-brand-light);
+    color: var(--color-brand);
+}
+
+.dropdown-item i {
+    width: 28px; 
+    display: inline-block;
+    text-align: center;
+}
+
+.dropdown-profile-header {
+    display: flex;
+    align-items: center;
+    background-color: transparent !important; 
+    color: var(--color-text) !important;
+    margin: 0 8px;
+    transition: background-color 0.2s ease;
+}
+
+.dropdown-profile-header:hover {
+    background-color: #f1f1f1 !important;
+}
+
+.dropdown-profile-header .profile-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+.dropdown-profile-header .profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dropdown-profile-header .profile-info {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.dropdown-profile-header .profile-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1c1e21;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dropdown-profile-header .profile-subtext {
+    font-size: 14px;
+    color: #65676b;
+}
+
+
+
+/* ======================================= */
+/* === RESPONSIVE === */
+/* ======================================= */
+@media (max-width: 992px) {
+    .mega-categories {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 35px;
+    }
+    
+    .nav-menu {
+        gap: 5px;
+        margin-left: 50px;
+    }
+    
+    .nav-link {
+        font-size: 13px;
+        padding: 8px 12px;
+    }
+}
+
+@media (max-width: 768px) {
+    .main-nav {
+        padding: 0 20px;
+        height: 70px;
+    }
+    
+    .topbar .container-fluid {
+        padding: 0 20px;
+    }
+    
+    .mega-categories {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+    
+    .nav-menu {
+        gap: 3px;
+        margin-left: 20px;
+    }
+    
+    .nav-link {
+        font-size: 11px;
+        padding: 6px 10px;
+        letter-spacing: 0.8px;
+    }
+    
+    .search-form input {
+        width: 180px;
+    }
+    
+    .search-form input:focus {
+        width: 200px;
+    }
+    
+    .logo {
+        width: 90px;
+        height: 40px;
+    }
+    
+    .mega-dropdown-container {
+        top: 113px;
+        max-height: calc(100vh - 113px);
+    }
+}
+
+/* ======================================= */
+/* === SCROLLBAR === */
+/* ======================================= */
+.mega-dropdown-container::-webkit-scrollbar,
+.search-dropdown::-webkit-scrollbar {
+    width: 8px;
+}
+
+.mega-dropdown-container::-webkit-scrollbar-track,
+.search-dropdown::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.mega-dropdown-container::-webkit-scrollbar-thumb,
+.search-dropdown::-webkit-scrollbar-thumb {
+    background: var(--color-brand);
+    border-radius: 10px;
+}
+
+.mega-dropdown-container::-webkit-scrollbar-thumb:hover,
+.search-dropdown::-webkit-scrollbar-thumb:hover {
+    background: var(--color-secondary);
+}
+
+/* ===================================== */
+/* === HÌNH ẢNH SẢN PHẨM === */
+/* ===================================== */
+.product-card .card-img-top {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover .card-img-top {
+    transform: scale(1.05);
+}
+
+/* ===================================== */
+/* === BADGE GIẢM GIÁ === */
+/* ===================================== */
+.product-card .badge {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.7rem;
+}
+
+/* ===================================== */
+/* === BỐ CỤC 3 SẢN PHẨM/HÀNG === */
+/* ===================================== */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 2rem;
+}
+
+/* Responsive: 2 cột trên tablet */
+@media (max-width: 992px) {
+    .products-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    
+    .product-card .card-img-top {
+        height: 250px;
+    }
+}
+
+/* Responsive: 1 cột trên mobile */
+@media (max-width: 576px) {
+    .products-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    
+    .product-card .card-img-top {
+        height: 280px;
+    }
+}
+
+/* ===================================== */
+/* === BUTTON (nếu có) === */
+/* ===================================== */
+.view-detail-btn {
+    background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-secondary) 100%);
+    border: none;
+    transition: all 0.3s ease;
+    color: var(--color-white) !important;
+}
+
+.view-detail-btn:hover {
+    background: linear-gradient(135deg, var(--color-secondary) 0%, #3d6bb3 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(18, 44, 79, 0.3);
+    color: var(--color-white) !important;
+}
+
+
+
+/* === CSS CHỈNH ẢNH SẢN PHẨM KHÔNG BIẾN DẠNG === */
+/* ======================================= */
+/* Đảm bảo ảnh lấp đầy khung chứa (ratio) và cắt xén phần thừa. */
+.product-image-wrapper .product-detail-image {
+    /* Quan trọng: Cần đặt 100% để lấp đầy khung ratio */
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    
+    /* Đã thay đổi: Dùng 'cover' để phóng to và cắt xén phần thừa */
+    object-fit: cover; 
+}
+
+/* ======================================= */
+/* === BREADCRUMB VÀ PRODUCT DETAIL STYLES === */
+/* ======================================= */
+
+.product-info-wrapper {
+    /* Styles cho thẻ bao bọc chung (card) đã có sẵn qua class Bootstrap: bg-white p-4 p-lg-5 rounded shadow-sm */
+    /* Nếu muốn hiệu ứng transition/hover: */
+    transition: box-shadow 0.3s ease;
+}
+
+/* Tùy chỉnh nút tùy chọn (Màu sắc, Kích cỡ) */
+.product-option-btn.selected {
+    border-color: var(--bs-primary); /* Đổi màu viền khi được chọn */
+    font-weight: bold;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .mega-columns {
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+    
+    .quick-links-items {
+        gap: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .mega-columns {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .quick-links-items {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .nav-menu {
+        gap: 15px;
+    }
+    
+    .nav-link {
+        font-size: 12px;
+        padding: 20px 8px;
+    }
+
+    .main-nav nav {
+        margin-right: 120px; 
+    }
+    
+    .search-form input {
+        width: 150px;
+    }
+}
+
+
+/* ======================================= */
+/* === TRANG CHỦ (HOME) CSS === */
+/* ======================================= */
+
+.aqt-hero-content {
+    font-size: 2.2rem;
+    margin-bottom: var(--spacing-large);
+    letter-spacing: 2px;
+    font-family: 'Playfair Display', serif !important;
+}
+
+/* ------------------------------------- */
+/* --- HERO BANNER SECTION --- */
+/* ------------------------------------- */
+
+.aqt-hero-banner {
+    position: relative;
+    width: 100%;
+    height: 90vh; /* THAY ĐỔI: Full màn hình */
+    overflow: hidden;
+}
+
+.aqt-hero-banner::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 15%; 
+    z-index: 2;
+}
+
+.aqt-hero-background-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* ẢNH NỀN HERO - CSS RIÊNG ĐẦY ĐỦ */
+.aqt-hero-background-wrapper img {
+    max-width: 100%;
+    width: 100%; /* THAY ĐỔI: Full chiều ngang */
+    height: 100%; /* THAY ĐỔI: Full chiều cao */
+    display: block;
+    object-fit: cover; 
+    object-position: center; /* THAY ĐỔI: Căn giữa */
+    opacity: 0.9;
+    margin: 0;
+}
+
+/* ------------------------------------- */
+/* --- NỘI DUNG CHÍNH (TEXT) --- */
+/* ------------------------------------- */
+
+.aqt-hero-content {
+    position: absolute;
+    left: 5%; 
+    top: 40%; 
+    transform: translateY(-50%); 
+    z-index: 10;
+    max-width: 55%; 
+}
+
+.aqt-tagline {
+    font-family: 'Lora', serif;
+    font-size: 0.9rem;
+    color: #f7f7f7;
+    margin-bottom: 0.5rem;
+    letter-spacing: 2px;
+    font-weight: 400;
+    text-shadow: black 4px 4px 4px;
+}
+
+.aqt-hero-content h1 {
+    font-family: 'Lora', serif;
+    font-size: 3.5rem;
+    font-weight: 400;
+    color: var(--color-white);
+    margin: 0;
+    text-shadow: black 4px 4px 4px;
+}
+
+/* ------------------------------------- */
+/* --- KHU VỰC SẢN PHẨM MINI --- */
+/* ------------------------------------- */
+
+.aqt-banner-products {
+    position: absolute;
+    top: 55%; 
+    right: 5%; 
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 10px; 
+}
+
+.aqt-product-mini {
+    display: flex;
+    width: 300px;
+    height: 120px;
+    /* ✅ NỀN TỐI: Dùng màu Brand (Xanh đậm/Đen) */
+    background-color: var(--color-brand-dark); 
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4); /* Shadow đậm hơn để nổi trên nền */
+    border-radius: 2px;
+}
+
+.aqt-product-mini .text-content {
+    flex: 2;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    /* ✅ NỀN TỐI */
+    background-color: var(--color-brand-dark);
+}
+
+/* ẢNH SẢN PHẨM MINI */
+.aqt-product-mini img {
+    max-width: 100%;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    object-position: center;
+    background-color: transparent; /* Bỏ nền phụ để hòa vào nền đen */
+}
+
+.aqt-product-mini p {
+    font-family: 'Lora', sans-serif;
+    margin: 0;
+}
+
+.aqt-product-mini .product-name {
+    font-size: 0.9rem !important;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    /* ✅ CHỮ TRẮNG */
+    color: var(--color-white);
+}
+
+.aqt-product-mini .product-price {
+    font-size: 0.78rem !important;
+    font-weight: 400;
+    margin-bottom: 0.3rem;
+    /* ✅ CHỮ TRẮNG */
+    color: var(--color-white);
+}
+
+/* ĐẢM BẢO TẤT CẢ CHỮ CON TRONG GIÁ CŨNG TRẮNG */
+.aqt-product-mini .product-price * {
+    color: var(--color-white) !important;  
+    font-size: 0.78rem !important;
+}
+
+.aqt-shop-now {
+    font-family: 'Lora', serif;
+    font-size: 0.75rem;
+    /* ✅ CHỮ TRẮNG */
+    color: var(--color-white);
+    text-decoration: none;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-top: 0.7rem;
+    text-transform: uppercase;
+    transition: opacity 0.3s ease;
+}
+
+.aqt-shop-now:hover {
+    opacity: 0.8; /* Hiệu ứng hover làm mờ nhẹ */
+}
+
+.aqt-reversed-layout {
+    flex-direction: row-reverse;
+    /* ✅ NỀN TỐI cho layout đảo ngược */
+    background-color: var(--color-brand-dark);
+}
+
+/* 1. Overlay cho Banner */
+    .aqt-hero-background-wrapper::after,
+    .aqt-content-image::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        pointer-events: none;
+        z-index: 1;
+        transition: background-color 0.3s ease;
+    }
+
+    .aqt-hero-background-wrapper,
+    .aqt-content-image {
+        position: relative;
+        display: block;
+    }
+
+    .aqt-hero-content {
+        z-index: 10 !important; 
+        position: absolute;
+    }
+
+    /* 2. Content Section - Layout 2 cột */
+    .aqt-content-section {
+        padding: 8rem 0;
+        background: #fff;
+    }
+
+    .aqt-content-section:nth-child(even) {
+        background: #f8f9fa;
+    }
+
+    .aqt-content-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 5%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5rem;
+        align-items: center;
+    }
+
+    /* Đảo ngược layout cho section chẵn */
+    .aqt-content-section:nth-child(even) .aqt-content-container {
+        direction: rtl;
+    }
+
+    .aqt-content-section:nth-child(even) .aqt-content-text,
+    .aqt-content-section:nth-child(even) .aqt-content-image {
+        direction: ltr;
+    }
+
+    .aqt-content-text h2 {
+        font-family: 'Lora', serif;
+        font-size: 3rem;
+        font-weight: 400;
+        margin-bottom: 2rem;
+        color: #000;
+        line-height: 1.3;
+    }
+
+    .aqt-content-text p {
+        font-family: 'Lora', serif;
+        font-size: 1.15rem;
+        line-height: 1.9;
+        color: #333;
+        margin-bottom: 1.5rem;
+    }
+
+    .aqt-content-image {
+        height: 600px;
+        overflow: hidden;
+    }
+
+    .aqt-content-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .aqt-content-image:hover img {
+        transform: scale(1.05);
+    }
+
+    /* 3. Full Width Quote Section */
+    .aqt-quote-section {
+        padding: 6rem 5%;
+        background: #1a1a1a;
+        text-align: center;
+        color: white;
+    }
+
+    .aqt-quote-text {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .aqt-quote-text h2 {
+        font-family: 'Lora', serif;
+        font-size: 2.8rem;
+        font-weight: 400;
+        line-height: 1.5;
+        margin-bottom: 2rem;
+        font-style: italic;
+    }
+
+    .aqt-quote-author {
+        font-size: 1.1rem;
+        opacity: 0.8;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+
+    /* 4. Values Grid */
+    .aqt-values {
+        padding: 8rem 5%;
+        background: #fff;
+    }
+
+    .aqt-values-title {
+        text-align: center;
+        font-family: 'Lora', serif;
+        font-size: 3rem;
+        font-weight: 400;
+        margin-bottom: 4rem;
+        letter-spacing: 2px;
+    }
+
+    .aqt-values-grid {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4rem;
+        text-align: center;
+    }
+
+    .aqt-value-item h3 {
+        font-family: 'Lora', serif;
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+
+    .aqt-value-item p {
+        font-family: 'Lora', serif;
+        font-size: 1rem;
+        line-height: 1.7;
+        color: #555;
+    }
+
+    .aqt-value-icon {
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* 5. Image Banner với Text Overlay */
+    .aqt-image-banner {
+        position: relative;
+        height: 70vh;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .aqt-image-banner::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 1;
+    }
+
+    .aqt-image-banner img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .aqt-banner-text {
+        position: relative;
+        z-index: 10;
+        text-align: center;
+        color: white;
+        max-width: 800px;
+        padding: 0 2rem;
+    }
+
+    .aqt-banner-text h2 {
+        font-family: 'Lora', serif;
+        font-size: 3.5rem;
+        font-weight: 400;
+        margin-bottom: 1.5rem;
+        line-height: 1.3;
+        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    .aqt-banner-text p {
+        font-size: 1.3rem;
+        line-height: 1.6;
+        opacity: 0.95;
+        text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    /* 6. Newsletter */
+    .aqt-newsletter {
+        padding: 5rem 5%;
+        background: #1a1a1a;
+        color: white;
+    }
+
+    .aqt-newsletter-container {
+        max-width: 700px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .aqt-newsletter h2 {
+        font-family: 'Lora', serif;
+        font-size: 2rem;
+        font-weight: 400;
+        margin-bottom: 1rem;
+    }
+
+    .aqt-newsletter p {
+        font-size: 1rem;
+        margin-bottom: 2rem;
+        opacity: 0.9;
+    }
+
+    .aqt-newsletter-form {
+        display: flex;
+        gap: 1rem;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    .aqt-newsletter-input {
+        flex: 1;
+        padding: 0.9rem 1.3rem;
+        border: 2px solid rgba(255,255,255,0.3);
+        background: rgba(255,255,255,0.1);
+        color: white;
+        font-size: 0.95rem;
+        border-radius: 3px;
+    }
+
+    .aqt-newsletter-input::placeholder {
+        color: rgba(255,255,255,0.6);
+    }
+
+    .aqt-newsletter-button {
+        padding: 0.9rem 2rem;
+        background: white;
+        color: #1a1a1a;
+        border: none;
+        font-family: 'Lora', serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+        border-radius: 3px;
+    }
+
+    .aqt-newsletter-button:hover {
+        transform: translateY(-2px);
+    }
+
+    /* Responsive */
+    @media (max-width: 968px) {
+        .aqt-content-container {
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+
+        .aqt-content-section:nth-child(even) .aqt-content-container {
+            direction: ltr;
+        }
+
+        .aqt-content-image {
+            height: 400px;
+        }
+        
+        .aqt-values-grid {
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+
+        .aqt-newsletter-form {
+            flex-direction: column;
+        }
+
+        .aqt-banner-text h2 {
+            font-size: 2.5rem;
+        }
+
+        .aqt-content-text h2 {
+            font-size: 2rem;
+        }
+
+        .aqt-quote-text h2 {
+            font-size: 2rem;
+        }
+    }
+
+/* ======================================= */
+/* === TRANG GIỚI THIỆU (ABOUT US) CSS === */
+/* ======================================= */
+
+
+/* 1. Reset/Layout Cơ bản */
+    .about-page {
+        background-color: var(--color-bg); /* Đổi nền trang thành trắng */
+    }
+
+    /* 2. Phần HERO (Giữ nguyên) */
+    .section-hero-lp {
+        position: relative;
+        min-height: 80vh; 
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: var(--color-white);
+        background-color: #333;
+        overflow: hidden;
+    }
+    .hero-bg-image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.7;
+        z-index: 1;
+    }
+    .hero-content-lp {
+        position: relative;
+        z-index: 2;
+        padding: 4rem 1rem;
+    }
+    .hero-content-lp .main-heading {
+        font-family: 'Playfair Display', serif;
+        font-size: 5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    .hero-content-lp .sub-heading-lp {
+        font-size: 1.2rem;
+        font-weight: 400;
+        margin-top: 0;
+    }
+
+    /* 3. Phần Nội dung (BỎ HOÀN TOÀN KHUNG VÀ NỀN) */
+    .section-story-highlight {
+        padding: 4rem 1rem;
+        text-align: center;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    .section-story-highlight h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.5rem;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    .text-block {
+        /* Đảm bảo khối nội dung bên trong cũng không có khung */
+        background: none !important;
+        border: none !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        text-align: center; /* Giả định nội dung vẫn căn giữa */
+    }
+    .section-story-highlight p {
+        font-size: 1.15rem;
+        line-height: 1.8;
+        color: var(--color-text-secondary);
+    }
+
+    /* 4. Phần Logo & Slogan Tùy chỉnh mới */
+    .section-milestones {
+        padding: 2rem 0; /* Giữ padding để tách biệt nội dung */
+        background-color: var(--color-bg);
+        text-align: center; /* Căn giữa cho logo và slogan */
+    }
+    
+    .logo-slogan-block {
+        max-width: 600px; /* Giới hạn độ rộng của khối */
+        margin: 0 auto 3rem auto; /* Căn giữa và tạo khoảng cách với carousel */
+        padding: 0 15px;
+    }
+    
+    .logo-slogan-block img {
+        max-width: 150px; /* Kích thước logo lớn hơn một chút, dễ nhìn */
+        height: auto;
+    }
+    
+    .logo-slogan-block p {
+        font-size: 1.25rem; /* Kích thước slogan lớn hơn */
+        margin-top: 1rem;
+        color: #333;
+    }
+    
+    /* Xóa các style cũ của cột mốc không cần thiết */
+    .milestone-content, .timeline, .milestone-item {
+        display: none !important; /* Đảm bảo ẩn hoàn toàn */
+    }
+
+    /* 5. Carousel Sản phẩm - HIỂN THỊ NHIỀU SẢN PHẨM */
+    .product-slider-wrapper {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 15px;
+        margin-top: 3rem; /* Đã điều chỉnh khoảng cách với logo ở trên */
+    }
+    
+    /* ẨN TAG TRÊN PRODUCT CARD TRONG ABOUT PAGE */
+    .about-page .product-card .position-absolute {
+        display: none !important;
+    }
+    
+    /* Tạo grid layout cho các sản phẩm trong carousel */
+    .product-carousel-item {
+        padding: 0 10px;
+    }
+    
+    .product-carousel-item .products-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        padding: 20px 0;
+    }
+    
+    /* Responsive cho product grid */
+    @media (max-width: 992px) {
+        .product-carousel-item .products-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .product-carousel-item .products-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .product-carousel-item .products-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        /* Điều chỉnh kích thước logo trên mobile */
+        .logo-slogan-block img {
+            max-width: 120px;
+        }
+        .logo-slogan-block p {
+            font-size: 1rem; 
+        }
+    }
+
+    /* Style cho carousel controls - Chỉ hiển thị mũi tên */
+    .product-slider-wrapper .carousel-control-prev,
+    .product-slider-wrapper .carousel-control-next {
+        width: auto;
+        height: auto;
+        background-color: transparent;
+        opacity: 0.7;
+        transition: opacity 0.3s;
+    }
+    
+    .product-slider-wrapper .carousel-control-prev:hover,
+    .product-slider-wrapper .carousel-control-next:hover {
+        opacity: 1;
+    }
+    
+    .product-slider-wrapper .carousel-control-prev-icon,
+    .product-slider-wrapper .carousel-control-next-icon {
+        display: none;
+    }
+    
+    .product-slider-wrapper .carousel-control-prev i,
+    .product-slider-wrapper .carousel-control-next i {
+        font-size: 2rem;
+        color: #333;
+    }
+
+    /* 6. Style Section - Giữ nguyên */
+    .section-style {
+        padding: 2rem 15px 8rem ;
+        display: flex;
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+        align-items: center;
+    }
+    .style-images {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .style-images img {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+    .style-info {
+        flex: 1;
+        padding: 0; 
+        background-color: transparent; 
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hero-content-lp .main-heading { font-size: 3rem; }
+        .milestone-content, .section-style { flex-direction: column; }
+        .milestone-content > div { width: 100%; margin-bottom: 2rem; }
+        .style-images { grid-template-columns: 1fr; }
+        
+        .product-slider-wrapper .carousel-control-prev i,
+        .product-slider-wrapper .carousel-control-next i {
+            font-size: 2rem;
+        }
+    }
+
+
+
+/* ===================================
+   CART HEADER STYLES
+   =================================== */
+.cart-header {
+    background: #f8f9fa;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin: -8px -8px 16px -8px;
+}
+
+/* ===================================
+   CART ITEM STYLES
+   =================================== */
+.cart-item {
+    transition: all 0.3s ease;
+    padding: 12px 8px !important;
+}
+
+.cart-item:hover {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+}
+
+.cart-item:last-child {
+    border-bottom: none !important;
+}
+
+.cart-item .row {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+}
+
+.cart-item img {
+    flex-shrink: 0;
+}
+
+/* ===================================
+   RESPONSIVE - WRAP ON SMALL SCREENS
+   =================================== */
+@media (max-width: 992px) {
+    .cart-item .row {
+        flex-wrap: wrap;
+    }
+    
+    .cart-item .col-auto,
+    .cart-item .col {
+        margin-bottom: 8px;
+    }
+}
+
+/* ===================================
+   CHECKBOX STYLES
+   =================================== */
+.form-check-input:checked {
+    background-color: var(--color-brand);
+    border-color: var(--color-brand);
+}
+
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.25rem rgba(18, 44, 79, 0.25);
+}
+
+/* ===================================
+   QUANTITY INPUT STYLES
+   =================================== */
+.quantity-input {
+    font-weight: 600;
+    border-left: none !important;
+    border-right: none !important;
+    background: var(--color-bg) !important;
+}
+
+.quantity-input:focus {
+    box-shadow: none;
+    border-color: var(--color-border-dark);
+}
+
+.input-group .btn-outline-secondary {
+    transition: all 0.3s ease;
+    border-color: var(--color-border-dark);
+}
+
+.input-group .btn-outline-secondary:hover {
+    background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-secondary) 100%);
+    color: var(--color-white);
+    border-color: var(--color-brand);
+    transform: scale(1.05);
+}
+
+/* ===================================
+   BUTTON STYLES
+   =================================== */
+.btn-outline-danger:hover {
+    transform: scale(1.1);
+    transition: transform 0.2s ease;
+}
+
+#deleteSelected {
+    transition: all 0.3s ease;
+}
+
+#deleteSelected:hover {
+    background: var(--color-danger);
+    color: var(--color-white);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+/* ===================================
+   STICKY CARD STYLES
+   =================================== */
+.sticky-top {
+    transition: box-shadow 0.3s ease;
+}
+
+.sticky-top:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1) !important;
+}
+
+/* ===================================
+   LOADING STATE
+   =================================== */
+.cart-item.updating {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* ===================================
+   EMPTY CART ANIMATION
+   =================================== */
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.bi-cart-x {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* ===================================
+   RESPONSIVE ADJUSTMENTS
+   =================================== */
+@media (max-width: 768px) {
+    .cart-item .row {
+        flex-wrap: wrap !important;
+    }
+    
+    .cart-item .col-auto,
+    .cart-item .col {
+        margin-bottom: 8px;
+    }
+    
+    .cart-item img {
+        width: 60px !important;
+        height: 60px !important;
+    }
+}
+
+/* ======================================= */
+/* =========== FOOTER CSS ============ */
+/* ======================================= */
+
+.main-footer {
+    /* Sử dụng màu thương hiệu đậm nhất */
+    background-color: var(--color-brand-dark); 
+    color: #fff;
+    padding: 40px 0;
+    font-size: 14px;
+    margin-top: 80px;
+}
+
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+.footer-column {
+    /* Đảm bảo các cột có độ rộng tương đối */
+    flex: 1; 
+}
+
+/* Định nghĩa lại chiều rộng các cột (dựa trên hình mẫu) */
+.footer-column:nth-child(1) { /* Cột Contact Info */
+    flex: 1.3; 
+}
+.footer-column:nth-child(2) { /* Cột Chăm sóc khách hàng */
+    flex: 1; 
+}
+.footer-column:nth-child(3) { /* Cột Pháp lý */
+    flex: 1; 
+}
+.footer-column:nth-child(4) { /* Cột Theo dõi/Cookie */
+    flex: 1; 
+}
+
+.footer-logo img {
+    /* Dùng font tiêu đề lớn và màu trắng */
+    width: 180px;
+    margin-bottom: 20px;
+}
+.title-small{
+    font-size: 18px;
+}
+.contact-info p {
+    line-height: 1.8;
+}
+.contact-info strong {
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* footer */
+.column-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-brand-light); 
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.footer-links {
+    list-style: none;
+    padding: 0;
+}
+
+.footer-links li {
+    margin-bottom: 8px;
+}
+
+.footer-links a {
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    transition: color 0.3s ease;
+    display: block;
+    padding: 2px 0;
+}
+
+.footer-links a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+/* ======================================= */
+/* === CSS CHO ICON MẠNG XÃ HỘI (CỘT CUỐI) === */
+/* ======================================= */
+
+/* Canh chỉnh lại cột cuối để các icon nằm đẹp hơn */
+.footer-column.last-column {
+    display: block; /* Đảm bảo các thẻ a nằm xuôi dòng */
+}
+
+/* Style cho từng nút icon */
+.footer-column.last-column a {
+    display: inline-flex; /* Để chỉnh được chiều rộng/cao */
+    justify-content: center;
+    align-items: center;
+    width: 35px;      /* Kích thước nút */
+    height: 35px;
+    margin-right: 10px; /* Khoảng cách giữa các icon */
+    margin-bottom: 10px; /* Khoảng cách dòng nếu bị xuống hàng */
+    
+    background-color: rgba(255, 255, 255, 0.05); /* Nền mờ sang trọng */
+    border: 1px solid rgba(255, 255, 255, 0.2);  /* Viền mỏng tinh tế */
+    border-radius: 50%; /* Bo tròn hoàn hảo */
+    
+    color: #fff;      /* Màu icon gốc */
+    font-size: 18px;  /* Kích thước icon */
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Hiệu ứng nhún nhảy */
+}
+
+/* Hiệu ứng khi di chuột vào (Hover) */
+.footer-column.last-column a:hover {
+    background-color: #fff; /* Nền chuyển sang trắng sáng */
+    color: #000;            /* Icon chuyển màu đen tương phản */
+    border-color: #fff;
+    transform: translateY(-5px) scale(1.1); /* Bay lên nhẹ và phóng to chút */
+    box-shadow: 0 5px 15px rgba(255, 255, 255, 0.3); /* Tạo bóng phát sáng */
+}
+
+/* Tùy chỉnh màu riêng cho từng mạng xã hội khi hover (nếu thích màu mè hơn) */
+/* .last-column a:nth-child(2):hover { color: #1877F2; } Facebook
+.last-column a:nth-child(3):hover { color: #000; } Tiktok
+.last-column a:nth-child(4):hover { color: #E4405F; } Instagram
+.last-column a:nth-child(5):hover { color: #FF0000; } Youtube
+*/
+
+/* Responsive cho Footer */
+@media (max-width: 768px) {
+    .footer-container {
+        flex-direction: column;
+        gap: 30px;
+    }
+    
+    .footer-column {
+        flex: auto; /* Cho phép các cột tự do chiếm không gian */
+        width: 100%;
+        text-align: left;
+    }
+    
+    .footer-logo {
+        font-size: 2.5rem;
+    }
+
+}
+
+
+
+/* =====================================================
+   CSS TRANG DETAIL SẢN PHẨM
+   ===================================================== */
+
+/* Color circles */
+.color-circle {
+    transition: all 0.3s ease;
+}
+
+.color-circle:hover {
+    transform: scale(1.15);
+    box-shadow: 0 4px 15px rgba(18, 44, 79, 0.3);
+}
+
+.color-circle.selected {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+    transform: scale(1.08);
+}
+
+/* Size boxes */
+/* ========== MÀU SẮC HẾT HÀNG ========== */
+.color-circle.out-of-stock {
+    opacity: 0.4;
+    background-color: #9f9e9e!important; /* Chuyển sang xám */
+    cursor: not-allowed !important;
+    pointer-events: none;
+    filter: grayscale(10%); /* Làm xám hình ảnh */
+}
+
+.color-circle.selected {
+    border: 3px solid var(--color-brand) !important;
+    box-shadow: 0 0 0 2px rgba(18, 44, 79, 0.2);
+}
+
+.color-circle:hover:not(.out-of-stock):not(.selected) {
+    transform: scale(1.1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.size-box{
+    width: 68px ; 
+    height: 32px ; 
+    /* ÉP BUỘC min-width */
+    min-width: 0 !important;
+    display: flex; 
+    border-radius: 7%; 
+    align-items: center;      
+    justify-content: center;  
+    padding: 0;
+}
+
+/* ========== SIZE HẾT HÀNG ========== */
+.size-box.out-of-stock {
+    opacity: 0.4;
+    background-color: #f5f5f5 !important; /* Xám nhạt */
+    color: #bdbdbd !important; /* Chữ xám */
+    cursor: not-allowed !important;
+    pointer-events: none;
+    border-color: #e0e0e0 !important;
+}
+
+.size-box.selected {
+    background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-secondary) 100%) !important;
+    color: var(--color-white) !important;
+    border-color: var(--color-brand) !important;
+}
+
+.size-box:hover:not(.out-of-stock):not(.selected) {
+    border-color: var(--color-brand);
+    transform: translateY(-2px);
+}
+
+
+/* ========== NÚT TĂNG/GIẢM SỐ LƯỢNG ========== */
+.quantity-btn:disabled {
+    opacity: 0.4;
+    background: #9f9e9e!important; /* Xám */
+    cursor: not-allowed !important;
+    pointer-events: none;
+}
+
+.quantity-btn {
+    color: var(--color-white);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    font-size: 20px;
+}
+
+.quantity-btn:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: scale(1.05);
+}
+
+/* ========== NÚT THÊM GIỎ HÀNG ========== */
+#addToCartBtn:disabled {
+    opacity: 0.5;
+    background: #9f9e9e !important; /* Xám */
+    cursor: not-allowed !important;
+    pointer-events: none;
+}
+
+#addToCartBtn:not(:disabled) {
+    cursor: pointer;
+}
+
+#addToCartBtn:not(:disabled):hover {
+    opacity: 0.95;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(18, 44, 79, 0.3);
+}
+
+/* ========== STOCK DISPLAY ========== */
+#stockDisplay {
+    font-size: 0.9rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: #f8f9fa;
+}
+
+.stock-available {
+    color: var(--color-brand) !important;
+    font-weight: 600;
+}
+
+.stock-unavailable {
+    color: var(--color-danger) !important;
+    font-weight: 600;
+}
+
+/* ========== ANIMATIONS ========== */
+.color-circle,
+.size-box,
+.quantity-btn,
+#addToCartBtn {
+    transition: all 0.3s ease;
+}
+
+#quantity {
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 0;
+    background-color: #f8f9fa;
+}
+
+/* Add to cart button */
+.add-to-cart-gradient {
+    background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-secondary) 100%);
+    border: none;
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.add-to-cart-gradient:hover {
+    background: linear-gradient(135deg, var(--color-secondary) 0%, #3d6bb3 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(18, 44, 79, 0.3);
+}
+
+.add-to-cart-gradient:active {
+    transform: translateY(0);
+}
+
+
+/* Trang Checkout */
+
+.success-animation i {
+    animation: scaleIn 0.5s ease-in-out;
+}
+
+@keyframes scaleIn {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.order-items::-webkit-scrollbar {
+    width: 6px;
+}
+
+.order-items::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.order-items::-webkit-scrollbar-thumb {
+    background: var(--color-brand);
+    border-radius: 10px;
+}
+
+.order-items::-webkit-scrollbar-thumb:hover {
+    background: var(--color-secondary);
+}
+
+/* Validation styles */
+.form-control.is-valid,
+.form-select.is-valid {
+    border-color: var(--color-success);
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: var(--color-danger);
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.form-select:disabled {
+    background-color: var(--color-border);
+    cursor: not-allowed;
+}
+
+.invalid-feedback {
+    display: none;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: 0.875em;
+    color: var(--color-danger);
+}
+
+.valid-feedback {
+    display: none;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: 0.875em;
+    color: var(--color-success);
+}
+.payment-info-box {
+    position: relative;
+    padding: 1rem 1rem;
+    border: 1px solid #b6effb;
+    border-radius: 0.375rem; /* Đây là border-radius mặc định của Bootstrap */
+    color: #055160;
+    background-color: #cff4fc;
+}
+
+.payment-info-box p {
+    margin-bottom: 0 !important;
+}
+
+.was-validated .form-control:invalid ~ .invalid-feedback,
+.form-control.is-invalid ~ .invalid-feedback,
+.was-validated .form-select:invalid ~ .invalid-feedback,
+.form-select.is-invalid ~ .invalid-feedback {
+    display: block;
+}
+
+.was-validated .form-control:valid ~ .valid-feedback,
+.form-control.is-valid ~ .valid-feedback,
+.was-validated .form-select:valid ~ .valid-feedback,
+.form-select.is-valid ~ .valid-feedback {
+    display: block;
+}
+
+/* Timeline styles */
+.timeline {
+    position: relative;
+    padding-left: 40px;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 30px;
+    opacity: 0.4;
+    transition: opacity 0.3s;
+}
+
+.timeline-item.active {
+    opacity: 1;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: 30px;
+    width: 2px;
+    height: calc(100% - 10px);
+    background: var(--color-border-dark);
+}
+
+.timeline-item:last-child::before {
+    display: none;
+}
+
+.timeline-item.active::before {
+    background: linear-gradient(180deg, var(--color-brand) 0%, var(--color-secondary) 100%);
+}
+
+.timeline-icon {
+    position: absolute;
+    left: -40px;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f8f9fa;
+    border: 2px solid var(--color-border-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: var(--color-text-light);
+}
+
+.timeline-item.active .timeline-icon {
+    background: linear-gradient(135deg, var(--color-brand) 0%, var(--color-secondary) 100%);
+    border-color: var(--color-brand);
+    color: var(--color-white);
+}
+
+@media (max-width: 768px) {
+    .timeline {
+        padding-left: 30px;
+    }
+    
+    .timeline-icon {
+        left: -30px;
+        width: 28px;
+        height: 28px;
+        font-size: 0.875rem;
+    }
+    
+    .timeline-item::before {
+        left: -16px;
+    }
+}

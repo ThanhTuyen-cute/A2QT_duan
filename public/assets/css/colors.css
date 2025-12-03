@@ -1,0 +1,24 @@
+:root {
+  /* 🎨 MÀU THƯƠNG HIỆU */
+  --color-brand: #122C4F;
+  --color-brand-dark: #000000; 
+  --color-brand-light: #f2f4f6; 
+  
+  /* 🎨 Gradient & Phụ trợ */
+  --color-primary: #5B88B2;    
+  --color-secondary: #285289;  
+  
+  /* 🎨 Nền & Chữ */
+  --color-bg: #ffffff;         
+  --color-white: #ffffff;      
+  --color-text: #212529;       
+  --color-text-secondary: #555555; 
+  --color-text-light: #6c757d;     
+  
+  /* 🎨 Trạng thái & Chức năng */
+  --color-muted: #f73232;      
+  --color-danger: #dc3545;     
+  --color-success: #198754;    
+  --color-border: #e9ecef;     
+  --color-border-dark: #ddd;   
+}
