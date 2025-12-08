@@ -21,83 +21,46 @@ class ProductController extends Controller
         $this->categoryService = $categoryService;
     }
 
-    // ==========================================================
-    // 🧩 HÀM LẤY DỮ LIỆU CHO BỘ LỌC (Cải tiến)
-    // ==========================================================
-    private function getFilterData(?string $currentCategory = null)
+    // ✅ ĐƠN GIẢN HÓA - Chỉ lấy data từ config + service
+    private function getFilterData(?string $currentCategory = null): array
     {
-        $subcategories = $this->getSubcategoriesForFilter($currentCategory);
-        $sizeMapping = $this->getSizeMapping();
-        $colors = config('color', []);
-        
-        $priceRanges = [
-            '0-200000' => 'Dưới 200.000 VNĐ',
-            '200000-500000' => '200.000 - 500.000 VNĐ',
-            '500000-1000000' => '500.000 - 1.000.000 VNĐ',
-            '1000000-999999999' => 'Trên 1.000.000 VNĐ',
+        return [
+            'subcategories' => $this->getSubcategoriesForFilter($currentCategory),
+            'sizeMapping' => config('filters.size_mapping'),
+            'colors' => config('color', []),
+            'priceRanges' => config('filters.price_ranges'),
         ];
-        
-        return compact('subcategories', 'sizeMapping', 'colors', 'priceRanges');
     }
 
-    private function getSubcategoriesForFilter(?string $currentCategory = null)
+    /**
+     * Lấy subcategories theo category hiện tại
+     */
+    private function getSubcategoriesForFilter(?string $currentCategory): array
     {
-        $allSubcategories = $this->categoryService->getAllSubcategories();
+        // Nếu không có category cụ thể → lấy tất cả
+        if (!$currentCategory) {
+            return $this->categoryService->getAllSubcategories();
+        }
         
-        if ($currentCategory) {
-            $menuConfig = config('menu', []);
-            $categoryData = $menuConfig[$currentCategory] ?? null;
-            
-            if ($categoryData && isset($categoryData['children'])) {
-                $filtered = [];
-                foreach ($categoryData['children'] as $typeData) {
-                    if (isset($typeData['children'])) {
-                        foreach ($typeData['children'] as $subSlug => $subData) {
-                            $filtered[$subSlug] = $subData['label'];
-                        }
-                    }
+        // Lấy từ menu config
+        $menuConfig = config('menu', []);
+        $categoryData = $menuConfig[$currentCategory] ?? null;
+        
+        if (!$categoryData || !isset($categoryData['children'])) {
+            return [];
+        }
+
+        // Extract subcategories từ cấu trúc menu
+        $filtered = [];
+        foreach ($categoryData['children'] as $typeData) {
+            if (isset($typeData['children'])) {
+                foreach ($typeData['children'] as $subSlug => $subData) {
+                    $filtered[$subSlug] = $subData['label'];
                 }
-                return $filtered;
             }
         }
         
-        return $allSubcategories;
-    }
-
-    private function getSizeMapping()
-    {
-        return [
-            'clothing' => ['S', 'M', 'L', 'XL', 'XXL'],
-            'shoes' => ['36', '37', '38', '39', '40', '41', '42', '43'],
-            'onesize' => ['One size'],
-            
-            'map' => [
-                'ao-thun' => 'clothing',
-                'ao-so-mi' => 'clothing',
-                'ao-sweater' => 'clothing',
-                'ao-cardigan' => 'clothing',
-                'ao-hoodie' => 'clothing',
-                'ao-khoac' => 'clothing',
-                'ao-kieu' => 'clothing',
-                'ao-crop-top' => 'clothing',
-                'ao-khoac-ngoai' => 'clothing',
-                'quan-short' => 'clothing',
-                'quan-tay' => 'clothing',
-                'quan-jeans' => 'clothing',
-                'quan-kaki' => 'clothing',
-                'vay' => 'clothing',
-                'giay-sneaker' => 'shoes',
-                'giay-sandal' => 'shoes',
-                'giay-boots' => 'shoes',
-                'trang-suc' => 'onesize',
-                'dong-ho' => 'onesize',
-                'tui-balo' => 'onesize',
-                'that-lung' => 'onesize',
-                'mu' => 'onesize',
-                'kinh' => 'onesize',
-                'phu-kien-nho' => 'onesize',
-            ]
-        ];
+        return $filtered;
     }
 
     // ==========================================================
@@ -173,7 +136,7 @@ class ProductController extends Controller
     }
 
     // ==========================================================
-    // 🆕 CHI TIẾT SẢN PHẨM - CÓ SẢN PHẨM TƯƠNG TỰ
+    // CHI TIẾT SẢN PHẨM - CÓ SẢN PHẨM TƯƠNG TỰ
     // ==========================================================
     public function show($slug)
     {   
@@ -186,15 +149,13 @@ class ProductController extends Controller
         }
 
         $breadcrumbs = $this->buildProductDetailBreadcrumb($product);
-        
-        // 🆕 LẤY SẢN PHẨM TƯƠNG TỰ (6 SP)
         $relatedProducts = $this->productRepository->getRelatedProducts($product, 6);
 
         return view('products.detail', compact('product', 'breadcrumbs', 'relatedProducts'));
     }
 
     // ==========================================================
-    // 🆕 LIVE SEARCH - TÌM KIẾM REALTIME
+    // LIVE SEARCH - TÌM KIẾM REALTIME
     // ==========================================================
     
     public function liveSearch(Request $request)

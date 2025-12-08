@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
@@ -39,7 +40,7 @@ class AdminProductController extends Controller
     }
 
     /**
-     * ✨ LƯU SẢN PHẨM MỚI - NHẬN TÊN FILE TỪ SUPABASE
+     * ✨ LƯU SẢN PHẨM MỚI
      */
     public function store(Request $request)
     {
@@ -48,62 +49,61 @@ class AdminProductController extends Controller
             $validatedData = $request->validate([
                 'name' => 'required|string|max:255',
                 'description' => 'nullable|string',
-                'short_description' => 'nullable|string|max:500',
+                'long_description' => 'nullable|string',
                 'category_slug' => 'required|string',
                 'subcategory_slug' => 'nullable|string',
                 'price' => 'required|numeric|min:0',
                 'sale_price' => 'nullable|numeric|min:0',
                 'total_stock' => 'required|integer|min:0',
-                'colors' => 'nullable|array', // SỬA TẠI ĐÂY: Từ string -> array
-                'sizes' => 'nullable|array',   // SỬA TẠI ĐÂY: Từ string -> array
-                'thumb_url' => 'required|string', // Tên file tương đối từ Supabase
-                'gallery_urls' => 'nullable|string', // JSON array string
-                'color_images_map' => 'nullable|string', // ✨ BỔ SUNG: Map ảnh theo màu
+                'colors' => 'nullable|array',
+                'sizes' => 'nullable|array',
+                'thumb_url' => 'required|string',
+                'gallery_urls' => 'nullable|string',
+                'color_images_map' => 'nullable|string',
             ]);
 
-            // Xử lý slugs
+            // 2. Xử lý slugs
             $slug = Str::slug($request->name);
 
-            // Xử lý Colors và Sizes (Decode từ JSON string)
-            $colors = $request->input('colors', []); // SỬA TẠI ĐÂY: Bỏ json_decode
-            $sizes = $request->input('sizes', []);   // SỬA TẠI ĐÂY: Bỏ json_decode
+            // 3. Colors và Sizes
+            $colors = $request->input('colors', []);
+            $sizes = $request->input('sizes', []);
 
-            // Xử lý Inventory
+            // 4. Xử lý Inventory
             $inventory = $this->generateInventory($colors, $sizes, (int)$request->total_stock);
 
-            // Xử lý Images
+            // 5. Xử lý Images
             $image_url = $request->input('thumb_url');
-            $gallery_urls = $request->input('gallery_urls') ? json_decode($request->input('gallery_urls'), true) : [];
+            $gallery_urls = $request->input('gallery_urls') 
+                ? json_decode($request->input('gallery_urls'), true) 
+                : [];
             
-            // ✨ BỔ SUNG: Lấy Map ảnh theo màu
             $color_images_map = $request->input('color_images_map') 
                 ? json_decode($request->input('color_images_map'), true) 
                 : [];
             
-            // Xây dựng JSON cho cột 'images'
             $images = [
                 'default' => $image_url,
-                'colors' => $color_images_map, // ✨ THÊM VÀO ĐÂY
+                'colors' => $color_images_map,
                 'gallery' => $gallery_urls,
             ];
 
-            // Tạo sản phẩm
+            // 6. Tạo sản phẩm
             Product::create([
                 'name' => $request->name,
                 'slug' => $slug,
                 'description' => $request->description,
-                'short_description' => $request->short_description,
+                'long_description' => $request->long_description,
                 'category_slug' => $request->category_slug,
                 'subcategory_slug' => $request->subcategory_slug,
                 'price' => (float)$request->price,
-                'sale_price' => (float)$request->sale_price,
-                'total_stock' => (int)$request->total_stock,
-                'colors' => $colors,       // Laravel tự cast sang JSON nhờ Model
-                'sizes' => $sizes,         // Laravel tự cast sang JSON nhờ Model
-                'images' => $images,       // Laravel tự cast sang JSON nhờ Model
+                'sale_price' => $request->sale_price ? (float)$request->sale_price : null,
+                'colors' => $colors,
+                'sizes' => $sizes,
+                'images' => $images,
                 'is_new_arrival' => $request->has('is_new_arrival'),
                 'track_inventory' => $request->has('track_inventory'),
-                'inventory' => $inventory, // Laravel tự cast sang JSON nhờ Model
+                'inventory' => $inventory,
                 'is_visible' => true,
             ]);
 
@@ -145,15 +145,13 @@ class AdminProductController extends Controller
 
     /**
      * ✨ XÓA SẢN PHẨM
-     * NOTE: Ảnh trên Supabase cần xóa thủ công hoặc dùng API
      */
     public function destroy($id)
     {
         try {
             $product = Product::findOrFail($id);
             
-            // ✨ TODO: Xóa ảnh từ Supabase (optional)
-            // Nếu cần xóa ảnh, có thể dùng Supabase API hoặc để admin tự xóa thủ công
+            // TODO: Xóa ảnh từ Supabase (optional)
             
             $product->delete();
 
@@ -174,28 +172,20 @@ class AdminProductController extends Controller
     /**
      * TRANG CHỈNH SỬA SẢN PHẨM
      */
-    public function edit(Product $product)
+    public function edit($id)
     {
-        // Decode JSON images để truyền sang view
-        if (is_string($product->images)) {
-            $product->images = json_decode($product->images, true);
-        }
-        if (is_string($product->colors)) {
-            $product->colors = json_decode($product->colors, true);
-        }
-        if (is_string($product->sizes)) {
-            $product->sizes = json_decode($product->sizes, true);
-        }
-        
+        $product = Product::findOrFail($id);
         return view('admin.products.edit', compact('product'));
     }
 
     /**
-     * CẬP NHẬT SẢN PHẨM
+     * ✅ CẬP NHẬT SẢN PHẨM (ĐÃ CÓ VALIDATION KHO)
      */
-    public function update(Request $request, Product $product)
+    public function update(Request $request, $id)
     {
         try {
+            $product = Product::findOrFail($id);
+            
             // 1. Validate
             $validatedData = $request->validate([
                 'name' => 'required|string|max:255',
@@ -206,40 +196,67 @@ class AdminProductController extends Controller
                 'price' => 'required|numeric|min:0',
                 'sale_price' => 'nullable|numeric|min:0',
                 'total_stock' => 'required|integer|min:0',
-                'colors' => 'nullable|string', // JSON string
-                'sizes' => 'nullable|string', // JSON string
-                'thumb_url' => 'required|string', // Tên file tương đối từ Supabase
-                'gallery_urls' => 'nullable|string', // JSON array string
-                'color_images_map' => 'nullable|string', // ✨ BỔ SUNG: Map ảnh theo màu
+                'colors' => 'nullable|string',
+                'sizes' => 'nullable|string',
+                'thumb_url' => 'required|string',
+                'gallery_urls' => 'nullable|string',
+                'color_images_map' => 'nullable|string',
             ]);
 
-            // Xử lý slugs
+            // 2. Xử lý slugs
             $slug = Str::slug($request->name);
 
-            // Xử lý Colors và Sizes (Decode từ JSON string)
-            $colors = $request->input('colors') ? json_decode($request->input('colors'), true) : [];
-            $sizes = $request->input('sizes') ? json_decode($request->input('sizes'), true) : [];
+            // 3. Decode JSON string từ textarea
+            $colors = $request->input('colors') 
+                ? json_decode($request->input('colors'), true) 
+                : [];
+            $sizes = $request->input('sizes') 
+                ? json_decode($request->input('sizes'), true) 
+                : [];
 
-            // Xử lý Inventory (Tạo lại nếu có thay đổi màu/size/stock)
-            $inventory = $this->generateInventory($colors, $sizes, (int)$request->total_stock);
+            // 4. ✅ VALIDATION: Kiểm tra khi giảm kho
+            $newTotalStock = (int)$request->total_stock;
+            $currentTotalStock = $product->total_stock;
+            
+            if ($newTotalStock < $currentTotalStock) {
+                // Kiểm tra có đơn hàng đang chờ không
+                $pendingQty = OrderItem::where('product_id', $product->id)
+                    ->whereHas('order', function($q) {
+                        $q->whereIn('status', ['pending', 'processing', 'shipping']);
+                    })
+                    ->sum('quantity');
+                
+                $availableToReduce = $currentTotalStock - $pendingQty;
+                
+                if ($newTotalStock < $availableToReduce) {
+                    return back()->with('error', 
+                        "⚠️ Không thể giảm kho xuống {$newTotalStock}! " .
+                        "Hiện có {$pendingQty} sản phẩm đang trong đơn hàng. " .
+                        "Kho tối thiểu phải là {$availableToReduce}."
+                    )->withInput();
+                }
+            }
 
-            // Xử lý Images
+            // 5. Xử lý Inventory
+            $inventory = $this->generateInventory($colors, $sizes, $newTotalStock);
+
+            // 6. Xử lý Images
             $image_url = $request->input('thumb_url');
-            $gallery_urls = $request->input('gallery_urls') ? json_decode($request->input('gallery_urls'), true) : [];
+            $gallery_urls = $request->input('gallery_urls') 
+                ? json_decode($request->input('gallery_urls'), true) 
+                : [];
 
-            // ✨ BỔ SUNG: Lấy Map ảnh theo màu
             $color_images_map = $request->input('color_images_map') 
                 ? json_decode($request->input('color_images_map'), true) 
                 : [];
             
-            // Xây dựng JSON cho cột 'images'
             $images = [
                 'default' => $image_url,
-                'colors' => $color_images_map, // ✨ THÊM VÀO ĐÂY
+                'colors' => $color_images_map,
                 'gallery' => $gallery_urls,
             ];
 
-            // Cập nhật sản phẩm
+            // 7. Update sản phẩm
             $product->update([
                 'name' => $request->name,
                 'slug' => $slug,
@@ -248,16 +265,14 @@ class AdminProductController extends Controller
                 'category_slug' => $request->category_slug,
                 'subcategory_slug' => $request->subcategory_slug,
                 'price' => (float)$request->price,
-                'sale_price' => (float)$request->sale_price,
-                'total_stock' => (int)$request->total_stock,
-                'colors' => json_encode($colors),
-                'sizes' => json_encode($sizes),
-                'images' => json_encode($images), // Lưu cấu trúc mới
+                'sale_price' => $request->sale_price ? (float)$request->sale_price : null,
+                'colors' => $colors,
+                'sizes' => $sizes,
+                'images' => $images,
                 'is_visible' => $request->has('is_visible'),
                 'is_new_arrival' => $request->has('is_new_arrival'),
                 'track_inventory' => $request->has('track_inventory'),
-                
-                'inventory' => json_encode($inventory),
+                'inventory' => $inventory,
             ]);
 
             return redirect()->route('admin.products.manage')
