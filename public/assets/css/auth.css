@@ -464,10 +464,11 @@
     margin-top: 40px;
     padding-top: 20px;
     border-top: 1.5px solid rgba(255, 255, 255, 0.2);
+
 }
 
 .social-follow a {
-    color: var(--color-text-light);
+    color: var(--color-bg);
     font-size: 1.3em;
     margin-right: 15px;
     transition: color 0.3s;

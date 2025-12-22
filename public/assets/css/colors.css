@@ -2,7 +2,7 @@
   /* 🎨 MÀU THƯƠNG HIỆU */
   --color-brand: #122C4F;
   --color-brand-dark: #000000; 
-  --color-brand-light: #f2f4f6; 
+  --color-brand-light: #fcfdff; 
   
   /* 🎨 Gradient & Phụ trợ */
   --color-primary: #5B88B2;    
@@ -21,4 +21,39 @@
   --color-success: #198754;    
   --color-border: #e9ecef;     
   --color-border-dark: #ddd;   
+}
+
+/* Theme Xanh Dương */
+[data-theme="red"] {
+  /* 🎨 MÀU THƯƠNG HIỆU - XANH DƯƠNG */
+  --color-brand: #630100;           /* Xanh đậm chính */
+  --color-brand-dark: #630100;      /* Xanh navy tối */
+  --color-brand-light: #fcfdff;     /* Xanh nhạt */
+  
+  /* 🎨 Gradient & Phụ trợ */
+  --color-primary: #3b82f6;         /* Xanh sáng */
+  --color-secondary: #1d4ed8;       /* Xanh vừa */
+  
+  /* 🎨 Nền & Chữ */
+  --color-bg: #ffffff;              /* Nền xanh rất nhạt */
+  --color-white: #ffffff;      
+  --color-text: #1e293b;            /* Chữ xám đen */
+  --color-text-secondary: #475569;  /* Chữ phụ xám */
+  --color-text-light: #6c757d;      /* Chữ nhạt xám xanh */
+  
+  /* 🎨 Trạng thái & Chức năng */
+  --color-muted: #f73232;      
+  --color-danger: #dc3545;     
+  --color-success: #10b981;         /* Xanh lá tươi */
+  --color-border: #e9ecef;     
+  --color-border-dark: #ddd;  
+}
+
+/* Transition mượt khi đổi theme */
+body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+* {
+  transition: border-color 0.3s ease;
 }

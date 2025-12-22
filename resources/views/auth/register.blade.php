@@ -27,7 +27,9 @@
         <div class="background-image-container">
             <img src="{{ env('SUPABASE_PRODUCT_BASE_URL') }}banner_login_1.jpg" 
                  alt="Background" 
-                 class="fit-image">
+                 class="fit-image"
+                 style="filter: grayscale(100%);"> {{-- Thêm filter để ảnh cũng trắng đen --}}
+                 >
         </div>
 
         {{-- Phần form bên phải --}}
@@ -142,3 +144,4 @@
     </div>
 </body>
 </html>
+

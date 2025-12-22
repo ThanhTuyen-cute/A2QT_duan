@@ -59,7 +59,7 @@ class ProductHelper
      */
     public static function getGalleryImages($product): array
 {
-    // 1. Decode JSON
+    // 1. Decode JSON  ← DECODE: String → Array
     $images = is_string($product->images)
         ? json_decode($product->images, true)
         : $product->images;

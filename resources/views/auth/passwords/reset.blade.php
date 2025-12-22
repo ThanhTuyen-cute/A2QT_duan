@@ -145,7 +145,7 @@
                     @csrf
                     <div class="form-group">
                         <label class="form-label"><span class="required">* </span>EMAIL CỦA BẠN</label>
-                        <input type="email" name="email" class="form-control-custom" required autofocus placeholder="name@example.com">
+                        <input type="email" name="email" class="form-control-custom" required autofocus placeholder="a2qt@gmail.com">
                     </div>
                     <button type="submit" class="btn-submit-custom">GỬI MÃ OTP</button>
                 </form>

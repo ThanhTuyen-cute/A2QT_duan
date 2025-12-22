@@ -32,7 +32,7 @@ class AdminProductController extends Controller
     }
 
     /**
-     * 🆕 TRANG TẠO SẢN PHẨM MỚI
+     * TRANG TẠO SẢN PHẨM MỚI
      */
     public function create()
     {
@@ -40,12 +40,11 @@ class AdminProductController extends Controller
     }
 
     /**
-     * ✨ LƯU SẢN PHẨM MỚI
+     * LƯU SẢN PHẨM MỚI
      */
     public function store(Request $request)
     {
         try {
-            // 1. Validate
             $validatedData = $request->validate([
                 'name' => 'required|string|max:255',
                 'description' => 'nullable|string',
@@ -62,17 +61,11 @@ class AdminProductController extends Controller
                 'color_images_map' => 'nullable|string',
             ]);
 
-            // 2. Xử lý slugs
             $slug = Str::slug($request->name);
-
-            // 3. Colors và Sizes
             $colors = $request->input('colors', []);
             $sizes = $request->input('sizes', []);
-
-            // 4. Xử lý Inventory
             $inventory = $this->generateInventory($colors, $sizes, (int)$request->total_stock);
 
-            // 5. Xử lý Images
             $image_url = $request->input('thumb_url');
             $gallery_urls = $request->input('gallery_urls') 
                 ? json_decode($request->input('gallery_urls'), true) 
@@ -88,7 +81,14 @@ class AdminProductController extends Controller
                 'gallery' => $gallery_urls,
             ];
 
-            // 6. Tạo sản phẩm
+            $price = (float) $request->price;
+            $salePrice = $request->sale_price ? (float) $request->sale_price : 0;
+            $isSale = ($salePrice > 0 && $salePrice < $price) ? 1 : 0;
+
+            if (!$isSale) {
+                $salePrice = null;
+            }
+
             Product::create([
                 'name' => $request->name,
                 'slug' => $slug,
@@ -98,6 +98,7 @@ class AdminProductController extends Controller
                 'subcategory_slug' => $request->subcategory_slug,
                 'price' => (float)$request->price,
                 'sale_price' => $request->sale_price ? (float)$request->sale_price : null,
+                'is_sale' => $isSale,
                 'colors' => $colors,
                 'sizes' => $sizes,
                 'images' => $images,
@@ -144,32 +145,6 @@ class AdminProductController extends Controller
     }
 
     /**
-     * ✨ XÓA SẢN PHẨM
-     */
-    public function destroy($id)
-    {
-        try {
-            $product = Product::findOrFail($id);
-            
-            // TODO: Xóa ảnh từ Supabase (optional)
-            
-            $product->delete();
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Đã xóa sản phẩm thành công'
-            ]);
-            
-        } catch (\Exception $e) {
-            Log::error("Lỗi xóa sản phẩm: " . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Có lỗi xảy ra: ' . $e->getMessage()
-            ], 500);
-        }
-    }
-
-    /**
      * TRANG CHỈNH SỬA SẢN PHẨM
      */
     public function edit($id)
@@ -179,14 +154,13 @@ class AdminProductController extends Controller
     }
 
     /**
-     * ✅ CẬP NHẬT SẢN PHẨM (ĐÃ CÓ VALIDATION KHO)
+     * CẬP NHẬT SẢN PHẨM
      */
     public function update(Request $request, $id)
     {
         try {
             $product = Product::findOrFail($id);
             
-            // 1. Validate
             $validatedData = $request->validate([
                 'name' => 'required|string|max:255',
                 'description' => 'nullable|string',
@@ -196,30 +170,22 @@ class AdminProductController extends Controller
                 'price' => 'required|numeric|min:0',
                 'sale_price' => 'nullable|numeric|min:0',
                 'total_stock' => 'required|integer|min:0',
-                'colors' => 'nullable|string',
-                'sizes' => 'nullable|string',
+                'colors' => 'nullable|array', 
+                'sizes' => 'nullable|array',
                 'thumb_url' => 'required|string',
                 'gallery_urls' => 'nullable|string',
                 'color_images_map' => 'nullable|string',
             ]);
 
-            // 2. Xử lý slugs
             $slug = Str::slug($request->name);
+            $colors = $request->input('colors', []);
+            $sizes = $request->input('sizes', []);
 
-            // 3. Decode JSON string từ textarea
-            $colors = $request->input('colors') 
-                ? json_decode($request->input('colors'), true) 
-                : [];
-            $sizes = $request->input('sizes') 
-                ? json_decode($request->input('sizes'), true) 
-                : [];
-
-            // 4. ✅ VALIDATION: Kiểm tra khi giảm kho
+            // KIỂM TRA KHO
             $newTotalStock = (int)$request->total_stock;
             $currentTotalStock = $product->total_stock;
             
             if ($newTotalStock < $currentTotalStock) {
-                // Kiểm tra có đơn hàng đang chờ không
                 $pendingQty = OrderItem::where('product_id', $product->id)
                     ->whereHas('order', function($q) {
                         $q->whereIn('status', ['pending', 'processing', 'shipping']);
@@ -237,10 +203,8 @@ class AdminProductController extends Controller
                 }
             }
 
-            // 5. Xử lý Inventory
             $inventory = $this->generateInventory($colors, $sizes, $newTotalStock);
 
-            // 6. Xử lý Images
             $image_url = $request->input('thumb_url');
             $gallery_urls = $request->input('gallery_urls') 
                 ? json_decode($request->input('gallery_urls'), true) 
@@ -256,7 +220,14 @@ class AdminProductController extends Controller
                 'gallery' => $gallery_urls,
             ];
 
-            // 7. Update sản phẩm
+            $price = (float) $request->price;
+            $salePrice = $request->sale_price ? (float) $request->sale_price : 0;
+            $isSale = ($salePrice > 0 && $salePrice < $price) ? 1 : 0;
+
+            if (!$isSale) {
+                $salePrice = null;
+            }
+
             $product->update([
                 'name' => $request->name,
                 'slug' => $slug,
@@ -266,7 +237,8 @@ class AdminProductController extends Controller
                 'subcategory_slug' => $request->subcategory_slug,
                 'price' => (float)$request->price,
                 'sale_price' => $request->sale_price ? (float)$request->sale_price : null,
-                'colors' => $colors,
+                'is_sale' => $isSale,
+                'colors' => $colors, 
                 'sizes' => $sizes,
                 'images' => $images,
                 'is_visible' => $request->has('is_visible'),
@@ -287,10 +259,70 @@ class AdminProductController extends Controller
         }
     }
 
-    // ==========================================
-    // HELPER: TỰ ĐỘNG PHÂN BỔ INVENTORY
-    // ==========================================
-    private function generateInventory(array $colors, array $sizes, int $totalStock)
+    /**
+     * CẬP NHẬT SỐ LƯỢNG TỒN KHO
+     */
+    public function updateStock(Request $request, $id)
+    {
+        $request->validate([
+            'new_total_stock' => 'required|integer|min:0'
+        ], [
+            'new_total_stock.required' => 'Vui lòng nhập số lượng',
+            'new_total_stock.integer' => 'Số lượng phải là số nguyên',
+            'new_total_stock.min' => 'Số lượng không được âm'
+        ]);
+
+        try {
+            $product = Product::findOrFail($id);
+            $newTotalStock = (int) $request->new_total_stock;
+            $currentTotalStock = $product->total_stock;
+
+            if ($newTotalStock < $currentTotalStock) {
+                $pendingQty = OrderItem::where('product_id', $product->id)
+                    ->whereHas('order', function($q) {
+                        $q->whereIn('status', ['pending', 'processing', 'shipping']);
+                    })
+                    ->sum('quantity');
+
+                $availableStock = $currentTotalStock - $pendingQty;
+
+                if ($newTotalStock < $pendingQty) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => "⚠️ Không thể giảm kho xuống {$newTotalStock}! Hiện có {$pendingQty} sản phẩm đang trong đơn hàng. Kho tối thiểu phải là {$pendingQty}."
+                    ], 400);
+                }
+            }
+
+            $inventory = $this->redistributeInventory(
+                $product->colors ?? [],
+                $product->sizes ?? [],
+                $newTotalStock
+            );
+
+            $product->update(['inventory' => $inventory]);
+            $product->updateVisibility();
+
+            return response()->json([
+                'success' => true,
+                'message' => '✅ Đã cập nhật kho thành công!',
+                'new_total_stock' => $newTotalStock,
+                'inventory' => $inventory
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error("Lỗi cập nhật kho: " . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Có lỗi xảy ra: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * HELPER: Phân bổ lại kho theo màu-size
+     */
+    private function redistributeInventory(array $colors, array $sizes, int $totalStock)
     {
         if (empty($colors) || empty($sizes) || $totalStock <= 0) {
             return ['default' => $totalStock];
@@ -299,12 +331,55 @@ class AdminProductController extends Controller
         $inventory = [];
         $combinations = count($colors) * count($sizes);
         $stockPerItem = floor($totalStock / $combinations);
+        $remainder = $totalStock % $combinations;
 
+        $index = 0;
         foreach ($colors as $color) {
             foreach ($sizes as $size) {
                 $key = "{$color}-{$size}";
-                $inventory[$key] = $stockPerItem;
+                $inventory[$key] = $stockPerItem + ($index < $remainder ? 1 : 0);
+                $index++;
             }
+        }
+
+        return $inventory;
+    }
+
+    /**
+     * HELPER: Tạo inventory cho sản phẩm mới
+     */
+    private function generateInventory($colors, $sizes, $totalStock)
+    {
+        if (!is_array($colors)) $colors = [];
+        if (!is_array($sizes)) $sizes = [];
+
+        $inventory = [];
+        
+        $keys = [];
+        foreach ($colors as $color) {
+            foreach ($sizes as $size) {
+                $keys[] = trim($color) . '-' . trim($size);
+            }
+        }
+
+        $variantCount = count($keys);
+
+        if ($variantCount == 0) {
+            return [];
+        }
+
+        $baseQty = floor($totalStock / $variantCount); 
+        $remainder = $totalStock % $variantCount;
+
+        foreach ($keys as $index => $key) {
+            $qty = $baseQty;
+
+            if ($remainder > 0) {
+                $qty += 1;
+                $remainder--;
+            }
+
+            $inventory[$key] = $qty;
         }
 
         return $inventory;

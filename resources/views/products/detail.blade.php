@@ -12,13 +12,10 @@
 @php
     use App\Helpers\ProductHelper;
 
-    // Lấy dữ liệu cần thiết
     $imageSrc = ProductHelper::getImageUrl($product);
     $product_colors = ProductHelper::getColors($product);
     $product_sizes = ProductHelper::getSizes($product);
     $rating = $product->rating ?? 4.5;
-
-    // Lấy danh sách ảnh gallery (Logic mới cho Album bên trái)
     $galleryImages = ProductHelper::getGalleryImages($product);
 @endphp
 
@@ -33,17 +30,14 @@
     <div class="product-info-wrapper bg-white p-4 p-lg-5 shadow-sm">
         <div class="row g-4">
 
-            {{-- ================= COT TRAI: HÌNH ẢNH (GIỮ GIAO DIỆN MỚI: TRÁI - PHẢI) ================= --}}
+            {{-- ================= CỘT TRÁI: HÌNH ẢNH ================= --}}
             <div class="col-md-6">
-                {{-- Parent flex container --}}
                 <div class="d-flex gap-3">
-                    {{-- 1. DANH SÁCH HÌNH NHỎ (THUMBNAILS) - Đặt bên trái --}}
-                    {{-- Đã sửa lại cấu trúc vòng lặp ở đây --}}
+                    {{-- 1. DANH SÁCH HÌNH NHỎ (THUMBNAILS) --}}
                     <div class="d-flex flex-column gap-2" id="thumbnail-container" style="width: 80px; flex-shrink: 0; max-height: 500px; overflow-y: auto;">
                         @if(!empty($galleryImages))
                             @foreach($galleryImages as $img)
                                 <div>
-                                    {{-- Sử dụng $loop->first để kiểm tra phần tử đầu tiên --}}
                                     <img
                                         src="{{ $img }}"
                                         class="img-fluid border rounded cursor-pointer gallery-thumb {{ $loop->first ? 'border-primary' : '' }}"
@@ -56,7 +50,7 @@
                         @endif
                     </div>
 
-                    {{-- 2. HÌNH LỚN - Đặt bên phải (ĐÃ XÓA flex-grow-1) --}}
+                    {{-- 2. HÌNH LỚN --}}
                     <div class="product-image-wrapper ratio ratio-1x1">
                         <img
                             src="{{ $imageSrc }}"
@@ -68,9 +62,8 @@
                 </div>
             </div>
 
-            {{-- ================= COT PHAI: THONG TIN (QUAY VỀ GIAO DIỆN CŨ) ================= --}}
+            {{-- ================= CỘT PHẢI: THÔNG TIN ================= --}}
             <div class="col-md-6">
-                {{-- Product Name --}}
                 <h2 class="fw-bold mb-2" style="font-size: 1.75rem;">{{ $product->name }}</h2>
 
                 {{-- Rating --}}
@@ -90,7 +83,7 @@
                     <span class="rating-count">({{ $product->reviews_count ?? 24 }})</span>
                 </div>
 
-                {{-- Price (Giao diện cũ đơn giản) --}}
+                {{-- Price --}}
                 <div class="mb-3">
                     <div class="custom-product-price">
                         {!! ProductHelper::getPriceHtml($product) !!}
@@ -107,12 +100,11 @@
                 <input type="hidden" id="selectedColor" name="color" value="">
                 <input type="hidden" id="selectedSize" name="size" value="">
 
-                {{-- Color Selection (Tồn kho nằm ở đây như cũ) --}}
+                {{-- Color Selection --}}
                 @if(!empty($product_colors))
-                    <div class="mb-3">
+                    <div class="mb-3" id="colorSelectionSection">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h6 class="option-label">Màu sắc</h6>
-                            {{-- STOCK INFO Ở ĐÂY --}}
                             <div id="stockDisplay" class="stock-info" style="display: none;">
                                 <i class="bi bi-box-seam me-1"></i>
                                 <strong id="stockCount">--</strong>
@@ -233,6 +225,55 @@
     </div>
 </div>
 
+{{-- ✨ PHẦN GỢI Ý SẢN PHẨM TƯƠNG TỰ - MỚI (TRƯỚC TABS) --}}
+@if(isset($relatedProducts) && count($relatedProducts) > 0)
+<div class="container my-5">
+    <div class="related-products-section">
+        <h3 class="section-title text-center mb-4">
+            Sản Phẩm Tương Tự
+        </h3>
+        
+        @if(count($relatedProducts) <= 4)
+            {{-- Ít hơn hoặc bằng 4 sản phẩm: Hiển thị Grid thông thường --}}
+            <div class="row g-3">
+                @foreach($relatedProducts as $relatedProduct)
+                    <div class="col-6 col-md-3">
+                        <x-product-card :product="$relatedProduct" />
+                    </div>
+                @endforeach
+            </div>
+        @else
+            {{-- Nhiều hơn 4 sản phẩm: Dùng Bootstrap Carousel --}}
+            <div id="relatedProductsCarousel" class="carousel slide" data-bs-ride="false">
+                <div class="carousel-inner">
+                    @foreach($relatedProducts->chunk(4) as $chunk)
+                        <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
+                            <div class="row g-3">
+                                @foreach($chunk as $relatedProduct)
+                                    <div class="col-6 col-md-3">
+                                        <x-product-card :product="$relatedProduct" />
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                
+                {{-- Navigation Buttons --}}
+                <button class="carousel-control-prev" type="button" data-bs-target="#relatedProductsCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#relatedProductsCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
+        @endif
+    </div>
+</div>
+@endif
+
 {{-- Tabs Section --}}
 <div class="container my-5">
     <div class="product-tabs-section">
@@ -249,7 +290,6 @@
         </ul>
 
         <div class="tab-content product-tabs-content">
-            {{-- Description --}}
             <div class="tab-pane fade show active" id="tab-description">
                 <div class="tab-inner">
                     <h5 class="mb-3">Chi tiết sản phẩm</h5>
@@ -263,7 +303,6 @@
                 </div>
             </div>
 
-            {{-- Shipping --}}
             <div class="tab-pane fade" id="tab-shipping">
                 <div class="tab-inner">
                     <h5 class="mb-3">Vận chuyển</h5>
@@ -272,7 +311,6 @@
                 </div>
             </div>
 
-            {{-- Reviews --}}
             <div class="tab-pane fade" id="tab-reviews">
                 <div class="tab-inner">
                     <div id="reviewsSection">
@@ -312,10 +350,9 @@
     </div>
 </div>
 
-{{-- CSS STYLES ĐÃ ĐƯỢC FORMAT LẠI --}}
+{{-- CSS STYLES --}}
 <style>
     :root {
-        /* Sử dụng biến từ colors.css */
         --primary-color: var(--color-brand, #122C4F);
         --primary-dark: var(--color-brand-dark, #000000);
         --border-color: var(--color-border, #e9ecef);
@@ -325,7 +362,6 @@
         --success-color: var(--color-success, #198754);
     }
 
-    /* Toast */
     .toast-notification {
         position: fixed;
         top: 110px;
@@ -343,15 +379,9 @@
         align-items: center;
     }
 
-    .toast-notification.show {
-        transform: translateX(0);
-    }
+    .toast-notification.show { transform: translateX(0); }
+    .toast-notification.error { background: var(--danger-color); }
 
-    .toast-notification.error {
-        background: var(--danger-color);
-    }
-
-    /* Rating */
     .rating-stars {
         color: var(--text-color);
         font-size: 16px;
@@ -369,7 +399,6 @@
         font-size: 14px;
     }
 
-    /* Options Label */
     .option-label {
         text-transform: uppercase;
         font-weight: 600;
@@ -379,7 +408,6 @@
         margin: 0;
     }
 
-    /* Color Circles */
     .color-circle {
         width: 38px;
         height: 38px;
@@ -396,7 +424,6 @@
         border-color: var(--primary-color);
     }
 
-    /* Chỉnh lại logic active cho input radio + label */
     .btn-check:checked+.color-circle {
         border-color: var(--primary-dark) !important;
         border-width: 3px !important;
@@ -404,7 +431,6 @@
         box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.2);
     }
 
-    /* Size Boxes */
     .size-box {
         padding: 10px 20px;
         border: 2px solid var(--text-color);
@@ -434,7 +460,6 @@
         border-color: var(--primary-dark) !important;
     }
 
-    /* Size Guide Link */
     .size-guide-link {
         color: var(--text-light);
         text-decoration: underline;
@@ -448,7 +473,6 @@
         text-decoration: none;
     }
 
-    /* Quantity Selector */
     .quantity-selector {
         display: inline-flex;
         align-items: center;
@@ -467,9 +491,7 @@
         transition: all 0.2s ease;
     }
 
-    .qty-btn:hover {
-        background: #f8f9fa;
-    }
+    .qty-btn:hover { background: #f8f9fa; }
 
     .quantity-selector input {
         width: 70px;
@@ -481,21 +503,10 @@
         border-right: 1px solid var(--primary-dark);
     }
 
-    /* Stock Info */
-    .stock-info {
-        font-size: 14px;
-        color: var(--text-light);
-    }
+    .stock-info { font-size: 14px; color: var(--text-light); }
+    .stock-available { color: var(--success-color) !important; }
+    .stock-unavailable { color: var(--danger-color) !important; }
 
-    .stock-available {
-        color: var(--success-color) !important;
-    }
-
-    .stock-unavailable {
-        color: var(--danger-color) !important;
-    }
-
-    /* Action Buttons */
     .action-buttons {
         display: grid;
         grid-template-columns: 1fr auto;
@@ -553,7 +564,6 @@
         border-color: var(--danger-color);
     }
 
-    /* Info Boxes */
     .info-boxes {
         display: grid;
         gap: 1rem;
@@ -586,30 +596,61 @@
         color: var(--text-light);
     }
 
-    /* Product Tabs */
-    .product-tabs-section {
-        background: white;
-        border-radius: 0;
-        overflow: hidden;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-        border: 1px solid var(--border-color);
+    .related-products-section{
+        margin-top: 100px;
     }
+
+    /* ✨ CAROUSEL STYLING */
+    .related-products-section .carousel-control-prev,
+    .related-products-section .carousel-control-next {
+        width: 40px;
+        height: 40px;
+        background: var(--primary-dark);
+        border-radius: 50%;
+        top: 50%;
+        transform: translateY(-50%);
+        opacity: 0.8;
+    }
+
+    .related-products-section .carousel-control-prev { left: -25px; }
+    .related-products-section .carousel-control-next { right: -25px; }
+
+    .related-products-section .carousel-control-prev:hover,
+    .related-products-section .carousel-control-next:hover {
+        opacity: 1;
+    }
+
+    .related-products-section .carousel-control-prev-icon,
+    .related-products-section .carousel-control-next-icon {
+        width: 20px;
+        height: 20px;
+    }
+
 
     .product-tabs {
         border-bottom: 1px solid var(--border-color);
-        padding: 0 24px;
+        padding: 0; /* Bỏ padding để sát mép khung */
         background: #f8f9fa;
+        display: flex; /* Đảm bảo sử dụng flexbox */
+        width: 100%;
+    }
+
+    .product-tabs .nav-item {
+        flex: 1; /* ✨ QUAN TRỌNG: Chia đều không gian cho các item */
+        text-align: center;
     }
 
     .product-tabs .nav-link {
         color: var(--text-light);
         font-weight: 600;
         font-size: 15px;
-        padding: 18px 32px;
+        padding: 18px 10px; /* Giảm padding ngang, tập trung padding dọc */
         border: none;
         border-radius: 0;
         border-bottom: 3px solid transparent;
         transition: all 0.3s ease;
+        width: 100%; /* Đảm bảo link chiếm hết chiều ngang của item */
+        display: block;
     }
 
     .product-tabs .nav-link:hover {
@@ -623,13 +664,8 @@
         border-bottom-color: var(--primary-dark);
     }
 
-    .product-tabs-content {
-        padding: 32px;
-    }
-
-    .tab-inner {
-        max-width: 900px;
-    }
+    .product-tabs-content { padding: 32px; }
+    .tab-inner { max-width: 900px; }
 
     .tab-inner h5 {
         font-weight: 700;
@@ -638,56 +674,66 @@
         letter-spacing: 0.5px;
     }
 
-    /* Product Image Fix */
-    .product-image-wrapper {
-        /* Thay thế cho class flex-grow-1 đã bị xóa khỏi HTML */
-        flex-grow: 1; 
+    .related-products-section {
+        padding: 3rem 0;
     }
 
-    /* Responsive */
+    .related-products-section .section-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        position: relative;
+        padding-bottom: 1rem;
+    }
+
+    .related-products-section .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 3px;
+        background: var(--primary-dark);
+    }
+
+    .product-image-wrapper { flex-grow: 1; }
+    .border-primary {
+        border-color: var(--primary-dark) !important;
+        border-width: 2px !important;
+    }
+
     @media (max-width: 768px) {
-        .action-buttons {
-            grid-template-columns: 1fr;
-        }
-
-        .btn-wishlist {
-            width: 100%;
-        }
-
-        .product-tabs {
-            padding: 0 12px;
-        }
-
+        .action-buttons { grid-template-columns: 1fr; }
+        .btn-wishlist { width: 100%; }
+        .product-tabs { padding: 0 12px; }
         .product-tabs .nav-link {
             padding: 14px 20px;
             font-size: 14px;
         }
-
-        .product-tabs-content {
-            padding: 20px;
-        }
-    }
-
-    /* Thumbnails Active State */
-    .border-primary {
-        border-color: var(--primary-dark) !important;
-        border-width: 2px !important;
+        .product-tabs-content { padding: 20px; }
+        
+        .related-products-section .carousel-control-prev { left: -15px; }
+        .related-products-section .carousel-control-next { right: -15px; }
     }
 </style>
 
 @push('scripts')
 <script>
-// ==========================================
-// GLOBAL CONFIG - Truyền data từ PHP sang JS
-// ==========================================
 window.productImagesByColor = @json(\App\Helpers\ProductHelper::getImagesByColorMap($product));
 window.productInventory = @json($product->inventory);
 window.isTrackingInventory = @json($product->track_inventory);
 window.addToCartUrl = "{{ route('cart.add') }}";
 window.csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+window.productColorsCount = @json(count($product_colors));
+window.PRODUCT_ID = {{ $product->id }};
 </script>
 
-{{-- ✅ LOAD FILE JAVASCRIPT EXTERNAL --}}
+{{-- Load các file JS --}}
+<script src="{{ asset('assets/js/product-reviews.js') }}"></script>
 <script src="{{ asset('assets/js/product-detail.js') }}"></script>
+
+<script src="{{ asset('assets/js/wishlist.js') }}"></script>
 @endpush
 @endsection

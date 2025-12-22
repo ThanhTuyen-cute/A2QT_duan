@@ -668,4 +668,5 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
+<script src="{{ asset('assets/js/wishlist.js') }}"></script>
 @endpush

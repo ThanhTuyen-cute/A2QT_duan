@@ -44,13 +44,9 @@
                             <i class="bi bi-bag-check-fill"></i>
                             <span>Đơn Hàng Của Tôi</span>
                         </a>
-                        <a href="#" class="profile-nav-item">
+                        <a href="{{ route('wishlist.index') }}" class="profile-nav-item">
                             <i class="bi bi-heart-fill"></i>
                             <span>Sản Phẩm Yêu Thích</span>
-                        </a>
-                        <a href="#" class="profile-nav-item">
-                            <i class="bi bi-bell-fill"></i>
-                            <span>Thông Báo</span>
                         </a>
                         <div class="profile-nav-divider"></div>
                         <a href="{{ route('logout') }}" class="profile-nav-item text-danger"

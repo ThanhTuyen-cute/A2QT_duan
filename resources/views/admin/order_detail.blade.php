@@ -321,12 +321,16 @@ document.addEventListener('DOMContentLoaded', function() {
     const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 
     document.body.addEventListener('click', function(e) {
+        // NÚT XÁC NHẬN
         if(e.target.closest('.confirm-order')) {
             if(confirm('Xác nhận duyệt đơn?')) handleOrderAction(e.target.closest('.confirm-order').dataset.id, 'confirm', e.target);
+        // NÚT CHUYỂN GIAO HÀNG
         } else if(e.target.closest('.ship-order')) {
             if(confirm('Chuyển trạng thái giao hàng?')) handleOrderAction(e.target.closest('.ship-order').dataset.id, 'shipping', e.target);
+        // NÚT HOÀN THÀNH    
         } else if(e.target.closest('.complete-order')) {
             if(confirm('Hoàn thành đơn hàng?')) handleOrderAction(e.target.closest('.complete-order').dataset.id, 'complete', e.target);
+        // NÚT HỦY ĐƠN HÀNG
         } else if(e.target.closest('.cancel-order')) {
             currentOrderId = e.target.closest('.cancel-order').dataset.id;
             document.getElementById('cancelReason').value = '';

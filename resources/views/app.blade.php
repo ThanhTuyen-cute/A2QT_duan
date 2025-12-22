@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/colors.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/auth.css') }}">
-
+    <link rel="stylesheet" href="{{ asset('assets/css/adaptive-responsive.css') }}">
     <!-- Custom styles cho từng page -->
     @stack('styles')
 
@@ -38,6 +38,41 @@
         const supabaseKey = '{{ env("SUPABASE_ANON_KEY") }}'; // Dùng anon key, KHÔNG phải service key
         const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
     </script>
+
+    <style>
+    /* CSS để cố định vị trí icon ở góc dưới bên phải */
+    .chatbot-icon {
+        position: fixed; /* Cố định vị trí trên màn hình */
+        bottom: 20px; /* Cách đáy 20px */
+        right: 20px; /* Cách lề phải 20px */
+        z-index: 1000; /* Đảm bảo nó nổi trên mọi thứ */
+        cursor: pointer; /* Thay đổi con trỏ thành bàn tay khi di chuột */
+        width: 60px; /* Kích thước icon */
+        height: 60px;
+        border-radius: 50%; /* Làm tròn thành hình tròn */
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); /* Tạo bóng */
+        transition: transform 0.2s; /* Tạo hiệu ứng chuyển động */
+    }
+
+    .chatbot-icon:hover {
+        transform: scale(1.05); /* Phóng to nhẹ khi di chuột */
+    }
+
+    /* CSS cho khung chat (Ban đầu ẩn đi) */
+    .chatbot-frame {
+        position: fixed;
+        bottom: 90px;
+        right: 20px;
+        width: 380px; /* Chiều rộng khung chat */
+        height: 500px; /* Chiều cao khung chat */
+        z-index: 999;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+        display: none; /* Rất quan trọng: Ban đầu ẩn khung chat đi */
+    }
+</style>
     
 </head>
 
@@ -87,9 +122,41 @@
             @yield('content')
         </main>
 
+        <img 
+            src="{{ asset('assets/imgs/iconchat.png') }}"
+            alt="Chatbot Icon" 
+            class="chatbot-icon" 
+            id="chatIcon"
+            style="filter: grayscale(100%);"> {{-- Thêm filter để ảnh cũng trắng đen --}}
+        
+
+        <div class="chatbot-frame" id="chatFrame">
+            <iframe 
+                src="http://localhost:8501" 
+                style="width: 100%; height: 100%; border: none;"
+                title="Daily Style Chatbot"
+            ></iframe>
+        </div>
+
         {{-- Footer --}}
         @include('partials.footer')
     </div>
+
+    <script>
+    const chatIcon = document.getElementById('chatIcon');
+    const chatFrame = document.getElementById('chatFrame');
+
+    chatIcon.addEventListener('click', () => {
+        // Toggle: Nếu đang ẩn thì hiện ra, nếu đang hiện thì ẩn đi
+        const isHidden = chatFrame.style.display === 'none' || chatFrame.style.display === '';
+        
+        if (isHidden) {
+            chatFrame.style.display = 'block'; // Hiển thị khung chat
+        } else {
+            chatFrame.style.display = 'none'; // Ẩn khung chat
+        }
+    });
+</script>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -102,56 +169,97 @@
 
     {{-- CSS CHO FLASH MESSAGE CONTAINER --}}
     <style>
+        :root {
+        /* Sử dụng biến từ colors.css */
+        --danger-color: var(--color-danger, #dc3545);
+        --success-color: var(--color-success, #198754);
+        --warning-color: var(--color-warning, #ffc107);
+    }
+
+    /* Container ở góc phải màn hình */
+    .flash-message-container {
+        position: fixed;
+        top: 90px;        /* Giống toast notification */
+        left: 20px;       /* Góc phải */
+        z-index: 9999;     /* Trên cùng */
+        width: auto;
+        max-width: 400px;
+        pointer-events: none;
+    }
+
+    /* Alert style giống toast */
+    .flash-message-container .alert {
+        margin-bottom: 10px;
+        pointer-events: auto;
+        padding: 15px 25px;
+        border-radius: 0;  /* Vuông như toast */
+        border: none;      /* Bỏ border mặc định */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        font-weight: 500;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+       
+    }
+
+    /* Màu cho từng loại alert */
+    .flash-message-container .alert-success {
+        background: var(--success-color);
+    }
+
+    .flash-message-container .alert-danger {
+        background: var(--danger-color);
+    }
+
+    .flash-message-container .alert-warning {
+        background: var(--warning-color);
+        color: #000; /* Chữ đen cho warning */
+    }
+
+    .flash-message-container .alert-info {
+        background: var(--info-color);
+    }
+
+    /* Icon và nút đóng màu trắng */
+    .flash-message-container .alert i {
+        font-size: 1.1rem;
+    }
+
+    .flash-message-container .btn-close {
+        filter: brightness(0) invert(1); /* Làm nút X thành màu trắng */
+        opacity: 0.8;
+        margin-left: 45px;
+    }
+
+    .flash-message-container .btn-close:hover {
+        opacity: 1;
+    }
+
+
+
+    /* Animation trượt ra bên phải khi tắt */
+    @keyframes fadeOutRight {
+        to {
+            transform: translateX(400px);
+            opacity: 0;
+        }
+    }
+
+    /* Responsive cho mobile */
+    @media (max-width: 576px) {
         .flash-message-container {
-            position: fixed;
-            top: 80px;       /* Dưới header (navbar thường cao ~70px) */
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 1050;   /* Trên navbar (1030) */
-            width: 90%;
-            max-width: 600px;
-            pointer-events: none; /* Cho phép click qua vùng trống */
+            top: 80px;
+            right: 10px;
+            left: 10px;
+            max-width: calc(100% - 20px);
         }
 
-        /* Alert bên trong có thể click được */
         .flash-message-container .alert {
-            margin-bottom: 0.5rem;
-            pointer-events: auto;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            animation: slideDown 0.3s ease-out;
+            padding: 12px 15px;
+            font-size: 0.9rem;
         }
-
-        /* Animation xuất hiện */
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Tự động ẩn sau 5 giây */
-        .flash-message-container .alert {
-            animation: slideDown 0.3s ease-out, fadeOut 0.5s ease-in 4.5s forwards;
-        }
-
-        @keyframes fadeOut {
-            to {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-        }
-
-        /* Responsive */
-        @media (max-width: 576px) {
-            .flash-message-container {
-                width: 95%;
-                top: 70px;
-            }
-        }
+    }
     </style>
 
     {{-- JAVASCRIPT TỰ ĐỘNG ẨN THÔNG BÁO --}}

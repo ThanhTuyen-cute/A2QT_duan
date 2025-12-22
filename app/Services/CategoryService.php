@@ -97,7 +97,7 @@ class CategoryService
     ];
 
     // CÁC HÀM CHUYỂN ĐỔI
-    public function getCategoryDisplayName(string $category): string
+    public function getCategoryDisplayName(string  $category): string
     {
         return $this->categoryNames[Str::slug($category)] ?? ucwords(str_replace('-', ' ', $category));
     }

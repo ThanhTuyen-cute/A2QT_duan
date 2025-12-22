@@ -28,13 +28,18 @@
     {{-- Main Header --}}
     <div class="header">
         <div class="main-nav">
+            
+            <button class="mobile-menu-toggle d-lg-none me-2" type="button" aria-label="Menu">
+                <i class="bi bi-list" style="font-size: 24px; color: #333;"></i>
+            </button>
+
             <div class="logo">
                 <a href="{{ url('/') }}">
                     <img src="{{ env('SUPABASE_PRODUCT_BASE_URL') }}logo_black.png" alt="logo">
                 </a>
             </div>
 
-            <nav>
+            <nav class="d-none d-lg-block">
                 <ul class="nav-menu">
                     {{-- New Arrival --}}
                     <li class="nav-item {{ $currentRoute === 'products.new-arrivals' ? 'active' : '' }}">
@@ -55,8 +60,8 @@
                 </ul>
             </nav>
 
-            {{-- Mega Dropdown --}}
-            <div class="mega-dropdown-container">
+            {{-- Mega Dropdown (DESKTOP ONLY) --}}
+            <div class="mega-dropdown-container d-none d-lg-block">
                 <button class="mega-close-btn" aria-label="Đóng menu">
                     <i class="bi bi-x-lg"></i>
                 </button>
@@ -65,7 +70,6 @@
                     @foreach($menuData as $catSlug => $catData)
                     <div id="content-{{ $catSlug }}" class="mega-content-item">
                         <div class="mega-content">
-                            
                             <div class="mega-categories">
                                 @foreach($catData['categories'] as $category)
                                 <div class="mega-category">
@@ -82,7 +86,6 @@
                                 </div>
                                 @endforeach
                             </div>
-                            
                         </div>
                     </div>
                     @endforeach
@@ -91,14 +94,14 @@
 
             {{-- RIGHT SECTION --}}
             <div class="header-right">
-                {{-- 🆕 LIVE SEARCH FORM --}}
+                {{-- LIVE SEARCH FORM --}}
                 <form class="search-form" action="{{ route('products.search') }}" method="GET" id="searchForm">
                     <div class="search-container position-relative">
                         <input 
                             type="text" 
                             name="q" 
                             id="searchInput"
-                            placeholder="Tìm kiếm sản phẩm..." 
+                            placeholder="Tìm kiếm..." 
                             value="{{ request('q') }}"
                             autocomplete="off"
                         >
@@ -115,9 +118,7 @@
                         
                         {{-- Dropdown kết quả live search --}}
                         <div class="search-dropdown" id="searchDropdown">
-                            <div class="search-results" id="searchResults">
-                                {{-- Kết quả sẽ được render bằng JS --}}
-                            </div>
+                            <div class="search-results" id="searchResults"></div>
                         </div>
                     </div>
                 </form>
@@ -171,15 +172,16 @@
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item" href="#">
+                                    <a class="dropdown-item" href="{{ route('wishlist.index') }}">
                                         <i class="bi bi-bag me-2"></i>Yêu thích
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item" href="#">
-                                        <i class="bi bi-heart me-2"></i>Chủ đề
-                                    </a>
+                                    <button class="dropdown-item" data-bs-toggle="modal" data-bs-target="#themeModal">
+                                        <i class="bi bi-palette me-2"></i>Chủ đề
+                                    </button>
                                 </li>
+
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form method="POST" action="{{ route('logout') }}">
@@ -211,12 +213,138 @@
             </div>
         </div>
     </div>
+
+    <div class="mobile-menu-overlay"></div>
+    <div class="mobile-side-menu">
+        <div class="mobile-menu-header">
+            <span class="fw-bold fs-5">DANH MỤC</span>
+            <button class="close-menu-btn"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="mobile-menu-content">
+            <ul class="list-unstyled">
+                {{-- Static Links --}}
+                <li class="mobile-menu-item">
+                    <a href="{{ route('products.new-arrivals') }}" class="mobile-link text-danger fw-bold">NEW ARRIVAL</a>
+                </li>
+                <li class="mobile-menu-item">
+                    <a href="{{ route('products.sales') }}" class="mobile-link text-danger fw-bold">SALE</a>
+                </li>
+
+                {{-- Dynamic Links (Logic được fix lại theo đúng cấu trúc file gốc) --}}
+                @foreach($menuData as $slug => $data)
+                    <li class="mobile-menu-item">
+                        <div class="d-flex justify-content-between align-items-center" data-bs-toggle="collapse" data-bs-target="#mobile-sub-{{ $slug }}" aria-expanded="false">
+                            <span class="mobile-link fw-bold">{{ $data['label'] }}</span>
+                            <span class="toggle-submenu"><i class="bi bi-chevron-down"></i></span>
+                        </div>
+                        
+                        {{-- Submenu Accordion --}}
+                        <div class="collapse mobile-submenu-collapse" id="mobile-sub-{{ $slug }}">
+                            <ul class="mobile-submenu list-unstyled ps-3 mt-2">
+                                @foreach($data['categories'] as $category)
+                                    {{-- Group Title (Ví dụ: Áo, Quần) --}}
+                                    <li class="mobile-group-title text-muted text-uppercase mt-2 mb-1" style="font-size: 12px; font-weight: 700;">
+                                        {{ $category['title'] }}
+                                    </li>
+                                    
+                                    {{-- Items (Ví dụ: Áo thun, Áo khoác) --}}
+                                    @foreach($category['items'] as $item)
+                                        <li class="py-1">
+                                            <a href="{{ route('products.subcategory', ['category' => $slug, 'subcategory' => $item['slug']]) }}" class="text-dark text-decoration-none" style="font-size: 14px;">
+                                                {{ $item['name'] }}
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                @endforeach
+                            </ul>
+                        </div>
+                    </li>
+                @endforeach
+
+                {{-- Other Links --}}
+                <li class="mobile-menu-item mt-3 border-top pt-3">
+                    <a href="{{ route('about') }}" class="mobile-link"><i class="bi bi-info-circle me-2"></i>Giới thiệu</a>
+                </li>
+                <li class="mobile-menu-item">
+                    <a href="{{ route('contact.show') }}" class="mobile-link"><i class="bi bi-telephone me-2"></i>Liên hệ</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="modal fade" id="themeModal" tabindex="-1" aria-labelledby="themeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="themeModalLabel">
+                        <i class="bi bi-palette me-2"></i>Chọn chủ đề
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="theme-options-grid">
+                        <button class="theme-option-card" data-theme="default">
+                            <div class="theme-color-preview" style="background: linear-gradient(135deg, #000000 0%, #333333 100%);"></div>
+                            <span class="theme-name">Mặc định</span>
+                            <i class="bi bi-check-circle-fill theme-check"></i>
+                        </button>
+                        <button class="theme-option-card" data-theme="red">
+                            <div class="theme-color-preview" style="background: #630100; "></div>
+                            <span class="theme-name">Đỏ</span>
+                            <i class="bi bi-check-circle-fill theme-check"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </header>
 
 {{-- Scripts --}}
 <script src="{{ asset('assets/js/header.js') }}"></script>
 
-{{-- 🆕 LIVE SEARCH SCRIPT --}}
+{{-- SCRIPT CHO MOBILE MENU (Mới thêm) --}}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Logic 3 gạch
+    const menuToggle = document.querySelector('.mobile-menu-toggle');
+    const sideMenu = document.querySelector('.mobile-side-menu');
+    const overlay = document.querySelector('.mobile-menu-overlay');
+    const closeBtn = document.querySelector('.close-menu-btn');
+    const body = document.body;
+
+    function openMenu() {
+        sideMenu.classList.add('active');
+        overlay.classList.add('active');
+        body.style.overflow = 'hidden';
+    }
+
+    function closeMenu() {
+        sideMenu.classList.remove('active');
+        overlay.classList.remove('active');
+        body.style.overflow = '';
+    }
+
+    if (menuToggle) menuToggle.addEventListener('click', openMenu);
+    if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+    if (overlay) overlay.addEventListener('click', closeMenu);
+
+    // Xử lý icon xoay khi bấm mở submenu
+    const menuItems = document.querySelectorAll('.mobile-menu-item > div[data-bs-toggle="collapse"]');
+    menuItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const icon = this.querySelector('.bi-chevron-down');
+            if (icon) {
+                // Toggle class rotate hoặc thay đổi icon nếu muốn
+                // Ở đây dùng css transition cho mượt (cần thêm class rotate trong css)
+                this.classList.toggle('expanded');
+            }
+        });
+    });
+});
+</script>
+
+{{-- LIVE SEARCH SCRIPT (Code cũ của chụy giữ nguyên) --}}
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('searchInput');
@@ -330,28 +458,34 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    searchInput.addEventListener('input', function(e) {
-        const keyword = e.target.value.trim();
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => {
-            performSearch(keyword);
-        }, 300);
-    });
+    if(searchInput) {
+        searchInput.addEventListener('input', function(e) {
+            const keyword = e.target.value.trim();
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                performSearch(keyword);
+            }, 300);
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target)) {
+                searchDropdown.style.display = 'none';
+            }
+        });
+
+        searchInput.addEventListener('focus', function() {
+            if (searchResults.innerHTML.trim() !== '') {
+                searchDropdown.style.display = 'block';
+            }
+        });
+    }
     
-    document.addEventListener('click', function(e) {
-        if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target)) {
+    if(searchForm) {
+        searchForm.addEventListener('submit', function() {
             searchDropdown.style.display = 'none';
-        }
-    });
-    
-    searchInput.addEventListener('focus', function() {
-        if (searchResults.innerHTML.trim() !== '') {
-            searchDropdown.style.display = 'block';
-        }
-    });
-    
-    searchForm.addEventListener('submit', function() {
-        searchDropdown.style.display = 'none';
-    });
+        });
+    }
 });
 </script>
+{{-- Theme Switcher --}}
+<script src="{{ asset('assets/js/theme-switcher.js') }}"></script>

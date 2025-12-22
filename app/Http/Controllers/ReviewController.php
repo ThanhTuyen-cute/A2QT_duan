@@ -63,6 +63,14 @@ class ReviewController extends Controller
             ], 400);
         }
 
+        // ✅ LOG TRƯỚC KHI UPLOAD
+        Log::info('=== BẮT ĐẦU UPLOAD REVIEW IMAGES ===', [
+            'user_id' => Auth::id(),
+            'product_id' => $request->product_id,
+            'has_files' => $request->hasFile('images'),
+            'files_count' => $request->hasFile('images') ? count($request->file('images')) : 0
+        ]);
+
         // Upload ảnh
         $uploadedImages = [];
         
@@ -76,13 +84,22 @@ class ReviewController extends Controller
                 ], 400);
             }
             
-            foreach ($images as $image) {
+            foreach ($images as $index => $image) {
+                Log::info("Đang upload ảnh #{$index}", [
+                    'original_name' => $image->getClientOriginalName(),
+                    'size' => $image->getSize(),
+                    'mime' => $image->getMimeType()
+                ]);
+                
                 $fileName = $this->uploadToSupabase($image);
                 
                 if ($fileName) {
                     $uploadedImages[] = $fileName;
+                    Log::info("✅ Upload thành công ảnh #{$index}: {$fileName}");
                 } else {
-                    // Nếu upload thất bại, xóa các ảnh đã upload
+                    Log::error("❌ Upload thất bại ảnh #{$index}");
+                    
+                    // Xóa các ảnh đã upload
                     foreach ($uploadedImages as $uploaded) {
                         $this->deleteFromSupabase($uploaded);
                     }
@@ -97,13 +114,18 @@ class ReviewController extends Controller
 
         // Lưu review
         try {
-            Review::create([
+            $review = Review::create([
                 'order_id' => $request->order_id,
                 'product_id' => $request->product_id,
                 'user_id' => Auth::id(),
                 'rating' => $request->rating,
                 'comment' => $request->comment,
                 'images' => $uploadedImages,
+            ]);
+
+            Log::info('✅ Đã lưu review vào DB', [
+                'review_id' => $review->id,
+                'images_count' => count($uploadedImages)
             ]);
 
             // ✅ CẬP NHẬT RATING VÀO BẢNG PRODUCTS
@@ -120,7 +142,7 @@ class ReviewController extends Controller
                 $this->deleteFromSupabase($uploaded);
             }
             
-            Log::error('Review store error: ' . $e->getMessage());
+            Log::error('❌ Lỗi lưu review vào DB: ' . $e->getMessage());
             
             return response()->json([
                 'success' => false,
@@ -147,10 +169,10 @@ class ReviewController extends Controller
                 'reviews_count' => $stats->total_reviews
             ]);
 
-            Log::info("Updated product #{$productId} rating: {$stats->avg_rating} ({$stats->total_reviews} reviews)");
+            Log::info("✅ Updated product #{$productId} rating: {$stats->avg_rating} ({$stats->total_reviews} reviews)");
             
         } catch (\Exception $e) {
-            Log::error('Update product rating error: ' . $e->getMessage());
+            Log::error('❌ Update product rating error: ' . $e->getMessage());
         }
     }
 
@@ -168,7 +190,7 @@ class ReviewController extends Controller
         $reviews->getCollection()->transform(function ($review) {
             if ($review->images && count($review->images) > 0) {
                 $review->image_urls = array_map(function ($fileName) {
-                    return env('SUPABASE_REVIEW_BASE_URL') . '/' . $fileName;
+                    return env('SUPABASE_REVIEW_BASE_URL') . $fileName;
                 }, $review->images);
             } else {
                 $review->image_urls = [];
@@ -180,21 +202,31 @@ class ReviewController extends Controller
     }
 
     /**
-     * Upload ảnh lên Supabase Storage
+     * ✅ Upload ảnh lên Supabase Storage (ĐÃ SỬA)
      */
     private function uploadToSupabase($file)
     {
         try {
             $supabaseUrl = env('SUPABASE_URL');
-            $supabaseKey = env('SUPABASE_KEY');
+            $supabaseKey = env('SUPABASE_ANON_KEY'); // ✅ SỬA: Đọc đúng biến
             $bucketName = env('SUPABASE_REVIEW_BUCKET', 'review-images');
+            
+            // ✅ VALIDATE ENV
+            if (!$supabaseUrl || !$supabaseKey) {
+                Log::error('❌ SUPABASE_URL hoặc SUPABASE_ANON_KEY chưa được cấu hình trong .env');
+                return null;
+            }
             
             $fileName = 'review_' . time() . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
             $uploadUrl = "{$supabaseUrl}/storage/v1/object/{$bucketName}/{$fileName}";
             
-            Log::info('=== UPLOAD REVIEW IMAGE ===');
-            Log::info('Upload URL: ' . $uploadUrl);
-            Log::info('File Name: ' . $fileName);
+            Log::info('=== UPLOAD REVIEW IMAGE ===', [
+                'url' => $uploadUrl,
+                'filename' => $fileName,
+                'bucket' => $bucketName,
+                'size' => $file->getSize(),
+                'mime' => $file->getMimeType()
+            ]);
             
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $supabaseKey,
@@ -206,29 +238,34 @@ class ReviewController extends Controller
             )->post($uploadUrl);
 
             Log::info('Response Status: ' . $response->status());
+            Log::info('Response Body: ' . $response->body());
 
             if ($response->successful()) {
                 Log::info('✅ Upload SUCCESS: ' . $fileName);
                 return $fileName;
             }
             
-            Log::error('❌ Upload FAILED: ' . $response->body());
+            Log::error('❌ Upload FAILED', [
+                'status' => $response->status(),
+                'body' => $response->body()
+            ]);
             return null;
             
         } catch (\Exception $e) {
             Log::error('❌ Upload EXCEPTION: ' . $e->getMessage());
+            Log::error('Stack trace: ' . $e->getTraceAsString());
             return null;
         }
     }
 
     /**
-     * Xóa ảnh khỏi Supabase Storage
+     * ✅ Xóa ảnh khỏi Supabase Storage (ĐÃ SỬA)
      */
     private function deleteFromSupabase($fileName)
     {
         try {
             $supabaseUrl = env('SUPABASE_URL');
-            $supabaseKey = env('SUPABASE_KEY');
+            $supabaseKey = env('SUPABASE_ANON_KEY'); // ✅ SỬA: Đọc đúng biến
             $bucketName = env('SUPABASE_REVIEW_BUCKET', 'review-images');
             
             Http::withHeaders([

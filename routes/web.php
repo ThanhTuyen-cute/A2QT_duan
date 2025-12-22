@@ -12,6 +12,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\WishlistController;
 
 Route::get('/', function () {
     return view('home');
@@ -36,59 +37,40 @@ Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleC
 // QUÊN MẬT KHẨU (Custom OTP Flow)
 // ==========================================
 Route::group(['middleware' => 'guest'], function () {
-    // Bước 1: Hiển thị form nhập email
     Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-    
-    // Bước 1 -> 2: Gửi OTP
     Route::post('/forgot-password/send', [ForgotPasswordController::class, 'sendOtp'])->name('password.email');
-
-    // Bước 2: Hiển thị form nhập OTP
     Route::get('/forgot-password/verify', [ForgotPasswordController::class, 'showOtpForm'])->name('password.verify');
-    
-    // Bước 2 -> 3: Xác thực OTP
     Route::post('/forgot-password/verify', [ForgotPasswordController::class, 'verifyOtp'])->name('password.verify.post');
-
-    // Bước 3: Hiển thị form đổi mật khẩu
     Route::get('/reset-password', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset.form');
-    
-    // Bước 3 -> Hoàn tất: Lưu mật khẩu mới
     Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])->name('password.update');
 });
 
 // ==========================================
-// ✅ ADMIN ROUTES - CẬP NHẬT MỚI
+// ADMIN ROUTES
 // ==========================================
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     // Dashboard
     Route::get('/dashboard', [AdminOrderController::class, 'dashboard'])->name('dashboard');
     
-    // Chi tiết đơn hàng
+    // Quản lý đơn hàng
     Route::get('/orders/{id}', [AdminOrderController::class, 'orderDetail'])->name('orders.detail');
-    
-    // ✅ XÁC NHẬN ĐƠN HÀNG (pending → processing)
     Route::post('/orders/{id}/confirm', [AdminOrderController::class, 'confirmOrder'])->name('orders.confirm');
-    
-    // 📦 CHUYỂN SANG ĐANG GIAO (processing → shipping)
     Route::post('/orders/{id}/shipping', [AdminOrderController::class, 'markAsShipping'])->name('orders.shipping');
-    
-    // ✅ HOÀN THÀNH ĐƠN (shipping → completed)
     Route::post('/orders/{id}/complete', [AdminOrderController::class, 'completeOrder'])->name('orders.complete');
-    
-    // ❌ HỦY ĐƠN HÀNG (pending/processing → cancelled)
     Route::post('/orders/{id}/cancel', [AdminOrderController::class, 'cancelOrder'])->name('orders.cancel');
 
-    // ============ PRODUCTS (MỚI) ============
-     Route::prefix('products')->name('products.')->group(function () {
+    // Quản lý sản phẩm
+    Route::prefix('products')->name('products.')->group(function () {
         Route::get('/manage', [AdminProductController::class, 'manage'])->name('manage');
         Route::get('/create', [AdminProductController::class, 'create'])->name('create');
         Route::post('/store', [AdminProductController::class, 'store'])->name('store');
-        
-        // ✨ THÊM MỚI: Routes cho Edit
         Route::get('/{id}/edit', [AdminProductController::class, 'edit'])->name('edit');
         Route::put('/{id}', [AdminProductController::class, 'update'])->name('update');
-        
+        Route::post('/{id}/update-stock', [AdminProductController::class, 'updateStock'])->name('updateStock');
         Route::post('/{id}/toggle-visibility', [AdminProductController::class, 'toggleVisibility'])->name('toggle-visibility');
-        Route::delete('/{id}/delete', [AdminProductController::class, 'destroy'])->name('destroy');
+        
+        // ❌ ĐÃ XÓA: Route delete sản phẩm
+        // Route::delete('/{id}/delete', [AdminProductController::class, 'destroy'])->name('destroy');
     });
 });
 
@@ -130,13 +112,13 @@ Route::middleware('auth')->group(function () {
     Route::patch('/cart/{id}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('/cart/{id}', [CartController::class, 'remove'])->name('cart.remove');
     
-    // Orders (KHÁCH HÀNG CHỈ HỦY ĐƯỢC KHI STATUS = PENDING)
+    // Orders
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{id}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
     
     // Profile
-    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index'); // Để xem
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
     
@@ -144,14 +126,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout/process', [CheckoutController::class, 'processOrder'])->name('checkout.process');
 
-    //Review khi đăng nhập tài khoản
+    // Review
     Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
 
+    // Wishlist
+    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
+    Route::post('/wishlist/toggle', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+    Route::delete('/wishlist/{id}', [WishlistController::class, 'remove'])->name('wishlist.remove');
 });
 
 Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
 Route::get('/cart/count', [CartController::class, 'count'])->name('cart.count');
 Route::get('/reviews/product/{productId}', [ReviewController::class, 'getByProduct'])->name('reviews.byProduct');
+Route::get('/api/wishlist/ids', [WishlistController::class, 'getWishlistIds'])->name('api.wishlist.ids');
 
 // ==========================================
 // TRANG LIÊN HỆ & GIỚI THIỆU
@@ -163,3 +150,23 @@ Route::post('/lien-he', [ContactController::class, 'sendEmail'])->name('contact.
 Route::get('about', function () {
     return view('about');
 })->name('about');
+
+// ==========================================
+// POLICY ROUTES
+// ==========================================
+
+Route::get('policy/terms-of-use', function () {
+    return view('policy.terms-of-use');
+})->name('policy.terms-of-use');
+
+Route::get('policy/terms-of-sale', function () {
+    return view('policy.terms-of-sale');
+})->name('policy.terms-of-sale');
+
+Route::get('policy/privacy', function () {
+    return view('policy.privacy');
+})->name('policy.privacy');
+
+Route::get('support', function () {
+    return view('policy.support');
+})->name('support.show');

@@ -27,7 +27,7 @@ class AdminOrderController extends Controller
         'total_revenue' => Order::where('status', 'completed')->sum('total_amount'),
     ];
 
-    // ✅ THAY ĐỔI DUY NHẤT: Thêm eager loading
+    
     $query = Order::with(['orderItems' => function($q) {
         $q->with('product:id,name,images');
     }])->latest();
@@ -36,7 +36,7 @@ class AdminOrderController extends Controller
         $query->where('status', $filterStatus);
     }
     
-    $orders = $query->paginate(20); // ← GIỮ DÒNG NÀY!
+    $orders = $query->paginate(20); 
 
     return view('admin.dashboard', compact('stats', 'orders', 'filterStatus'));
 }
@@ -50,17 +50,17 @@ class AdminOrderController extends Controller
         return view('admin.order_detail', compact('order'));
     }
 
-    /**
- * ✅ XÁC NHẬN ĐƠN HÀNG (pending → processing)
+ /**
+ *  XÁC NHẬN ĐƠN HÀNG (pending → processing)
  */
 public function confirmOrder(Request $request, $id)
 {
-    DB::beginTransaction();
+    DB::beginTransaction(); // Bắt đầu transaction để đảm bảo an toàn
     
     try {
-        $order = Order::with('orderItems.product')->findOrFail($id);
+        $order = Order::findOrFail($id); // ← Không cần load orderItems nữa
         
-        // 1. Kiểm tra trạng thái
+        // KIỂM TRA: Chỉ xác nhận đơn đang "pending"
         if ($order->status !== 'pending') {
             return response()->json([
                 'success' => false,
@@ -68,31 +68,7 @@ public function confirmOrder(Request $request, $id)
             ], 400);
         }
         
-        // 2. ✅ LOCK SẢN PHẨM TRƯỚC KHI KIỂM TRA
-        $productIds = $order->orderItems->pluck('product_id')->unique()->toArray();
-        $products = \App\Models\Product::whereIn('id', $productIds)
-            ->lockForUpdate()
-            ->get()
-            ->keyBy('id');
-        
-        // 3. ✅ KIỂM TRA TỒN KHO với dữ liệu đã lock
-        foreach ($order->orderItems as $item) {
-            $product = $products->get($item->product_id);
-            
-            if ($product && $product->track_inventory) {
-                $currentStock = $product->getStock($item->color, $item->size);
-                
-                if ($currentStock < $item->quantity) {
-                    DB::rollBack();
-                    return response()->json([
-                        'success' => false,
-                        'message' => "Sản phẩm '{$product->name}' (Màu: {$item->color}, Size: {$item->size}) chỉ còn {$currentStock} sản phẩm, không đủ để xác nhận đơn"
-                    ], 400);
-                }
-            }
-        }
-        
-        // 4. Cập nhật trạng thái
+        //  CẬP NHẬT: Chuyển sang "processing" (Không kiểm tra kho)
         $order->update([
             'status' => 'processing',
             'confirmed_at' => now(),
@@ -117,8 +93,8 @@ public function confirmOrder(Request $request, $id)
 }
 
     /**
-     * 📦 ✅ CHUYỂN SANG ĐANG GIAO HÀNG (processing → shipping)
-     * ✨ THÊM VALIDATION TỒN KHO
+     *  CHUYỂN SANG ĐANG GIAO HÀNG (processing → shipping)
+     *  THÊM VALIDATION TỒN KHO
      */
     public function markAsShipping(Request $request, $id)
 {
@@ -127,7 +103,7 @@ public function confirmOrder(Request $request, $id)
     try {
         $order = Order::findOrFail($id); // ← Không cần load orderItems nữa
         
-        // Kiểm tra trạng thái
+        // KIỂM TRA: Chỉ chuyển đơn đang "processing"
         if ($order->status !== 'processing') {
             return response()->json([
                 'success' => false,
@@ -135,7 +111,7 @@ public function confirmOrder(Request $request, $id)
             ], 400);
         }
         
-        // ✅ CHỈ CẬP NHẬT TRẠNG THÁI
+        //  CẬP NHẬT: Chuyển sang "shipping"
         $order->update([
             'status' => 'shipping',
             'shipped_at' => now(),
@@ -159,7 +135,7 @@ public function confirmOrder(Request $request, $id)
 }
 
     /**
-     * ✅ HOÀN THÀNH ĐƠN HÀNG (shipping → completed)
+     *  HOÀN THÀNH ĐƠN HÀNG (shipping → completed)
      */
     public function completeOrder(Request $request, $id)
     {
@@ -168,6 +144,7 @@ public function confirmOrder(Request $request, $id)
         try {
             $order = Order::findOrFail($id);
             
+            // KIỂM TRA: Chỉ hoàn thành đơn đang "shipping"
             if ($order->status !== 'shipping') {
                 return response()->json([
                     'success' => false,
@@ -175,6 +152,7 @@ public function confirmOrder(Request $request, $id)
                 ], 400);
             }
             
+            //CẬP NHẬT: Chuyển sang "completed"
             $order->update([
                 'status' => 'completed',
                 'completed_at' => now(),
@@ -198,10 +176,11 @@ public function confirmOrder(Request $request, $id)
     }
 
     /**
-     * ❌ HỦY ĐƠN HÀNG (pending/processing → cancelled) + HOÀN KHO
+     *  HỦY ĐƠN HÀNG (pending/processing → cancelled) + HOÀN KHO
      */
     public function cancelOrder(Request $request, $id)
     {
+        // BẮT BUỘC NHẬP LÝ DO (tối thiểu 10 ký tự)
         $request->validate([
             'reason' => 'required|string|min:10|max:500'
         ], [
@@ -222,7 +201,7 @@ public function confirmOrder(Request $request, $id)
                 ], 400);
             }
             
-            // HOÀN KHO
+            // HOÀN KHO: Duyệt từng sản phẩm trong đơn
             foreach ($order->orderItems as $item) {
                 if ($item->product && $item->product->track_inventory) {
                     $success = $item->product->increaseStock(

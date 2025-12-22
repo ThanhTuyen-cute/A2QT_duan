@@ -2,6 +2,193 @@
 
 @section('content')
 
+<div class="create-product-wrapper">
+    <div class="container">
+        <div class="mb-4">
+            <a href="{{ route('admin.dashboard') }}" class="btn-back">
+                <i class="bi bi-arrow-left me-2"></i>Quay Lại Dashboard
+            </a>
+        </div>
+
+        <h1 class="page-title mb-4" style="font-size: 2rem; font-weight: 700; text-transform: uppercase;">
+            Thêm Sản Phẩm Mới
+        </h1>
+
+        @if($errors->any())
+            <div class="alert-danger">
+                <strong>Lỗi:</strong>
+                <ul class="mb-0 mt-2">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form action="{{ route('admin.products.store') }}" method="POST" id="createProductForm">
+            @csrf
+
+            {{-- ✨ INPUT ẨN ĐỂ LƯU URLs TỪ SUPABASE --}}
+            <input type="hidden" name="thumb_url" id="thumbUrl">
+            <input type="hidden" name="gallery_urls" id="galleryUrls">
+            {{-- Đây là cái túi để anh trợ lý Javascript 
+            nhét "Mã số ảnh" vào sau khi upload xong. 
+            Khi bấm nút Lưu, Laravel sẽ đọc dữ liệu từ 2 cái túi này. --}}
+
+            {{-- THÔNG TIN CƠ BẢN --}}
+            <div class="form-section">
+                <h2 class="section-title">Thông Tin Cơ Bản</h2>
+
+                <div class="mb-3">
+                    <label class="form-label">Tên Sản Phẩm <span class="text-danger">*</span></label>
+                    <input type="text" name="name" class="form-control" required 
+                           value="{{ old('name') }}"
+                           placeholder="Ví dụ: Áo Thun Cotton Basic">
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Danh Mục <span class="text-danger">*</span></label>
+                        <select name="category_slug" id="categorySelect" class="form-select" required>
+                            <option value="">Chọn danh mục</option>
+                            @foreach(config('menu', []) as $catSlug => $catData)
+                                <option value="{{ $catSlug }}" {{ old('category_slug') == $catSlug ? 'selected' : '' }}>
+                                    {{ $catData['label'] }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Loại Sản Phẩm <span class="text-danger">*</span></label>
+                        <select name="subcategory_slug" id="subcategorySelect" class="form-select" required>
+                            <option value="">Chọn danh mục trước</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Giá Gốc (VNĐ) <span class="text-danger">*</span></label>
+                        <input type="number" name="price" class="form-control" required min="0" step="1000"
+                               value="{{ old('price') }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Giá Sale (VNĐ)</label>
+                        <input type="number" name="sale_price" class="form-control" min="0" step="1000"
+                               value="{{ old('sale_price') }}">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mô Tả Ngắn</label>
+                    <textarea name="description" class="form-control" rows="3" 
+                              placeholder="Mô tả sơ lược hiển thị ở card">{{ old('description') }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mô Tả Chi Tiết</label>
+                    <textarea name="long_description" class="form-control" rows="6" 
+                              placeholder="- Chất liệu:&#10;- Thiết kế:&#10;- Hướng dẫn bảo quản:">{{ old('long_description') }}</textarea>
+                </div>
+            </div>
+
+            {{-- MÀU SẮC --}}
+            <div class="form-section">
+                <h2 class="section-title">Màu Sắc</h2>
+                <div class="checkbox-grid">
+                    @foreach(config('color', []) as $colorName => $colorHex)
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="colors[]" value="{{ $colorName }}"
+                                   {{ in_array($colorName, old('colors', [])) ? 'checked' : '' }}>
+                            <span class="color-dot" style="background: {{ $colorHex }};"></span>
+                            <span>{{ $colorName }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- KÍCH THƯỚC --}}
+            <div class="form-section">
+                <h2 class="section-title">Kích Thước</h2>
+                <div class="checkbox-grid">
+                    @foreach(['S', 'M', 'L', 'XL', 'XXL', 'Free Size'] as $size)
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="sizes[]" value="{{ $size }}"
+                                   {{ in_array($size, old('sizes', [])) ? 'checked' : '' }}>
+                            <span>{{ $size }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- ✨ HÌNH ẢNH - UPLOAD SUPABASE --}}
+            <div class="form-section">
+                <h2 class="section-title">Hình Ảnh</h2>
+                
+                <div class="mb-3">
+                    <label class="form-label">Ảnh Đại Diện <span class="text-danger">*</span></label>
+                    <input type="file" class="form-control" accept="image/*" required id="imageInput">
+                    <small class="text-muted">Định dạng: JPG, PNG, WEBP. Tối đa 2MB</small>
+                </div>
+                
+                <div class="image-preview-box" id="imagePreview">
+                    <span class="text-muted">Chưa có ảnh</span>
+                </div>
+
+                <div class="mt-4">
+                    <label class="form-label">Album Ảnh Chi Tiết (Tùy chọn)</label>
+                    <input type="file" class="form-control" accept="image/*" multiple id="galleryInput">
+                    <small class="text-muted">Chọn nhiều ảnh. Mỗi ảnh tối đa 2MB</small>
+                    <div id="galleryStatus" class="mt-2 text-muted small"></div>
+                </div>
+            </div>
+
+            {{-- QUẢN LÝ KHO --}}
+            <div class="form-section">
+                <h2 class="section-title">Quản Lý Kho</h2>
+                
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="track_inventory" 
+                           id="trackInventory" checked>
+                    <label class="form-check-label" for="trackInventory">
+                        Theo dõi tồn kho
+                    </label>
+                </div>
+
+                <div id="inventoryInput" class="mb-3">
+                    <label class="form-label">Số Lượng Tổng</label>
+                    <input type="number" name="total_stock" class="form-control" min="0" 
+                           value="{{ old('total_stock', 100) }}">
+                    <small class="text-muted">
+                        Hệ thống sẽ tự động phân bổ đều cho các tổ hợp màu-size
+                    </small>
+                </div>
+            </div>
+
+            {{-- TAGS --}}
+            <div class="form-section">
+                <h2 class="section-title">Tùy Chọn Khác</h2>
+                
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="is_new_arrival" 
+                           id="isNewArrival" {{ old('is_new_arrival') ? 'checked' : '' }}>
+                    <label class="form-check-label" for="isNewArrival">
+                        Đánh dấu "Sản phẩm mới"
+                    </label>
+                </div>
+            </div>
+
+            {{-- SUBMIT --}}
+            <div class="form-section">
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <i class="bi bi-check-circle me-2"></i>LƯU SẢN PHẨM
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&display=swap');
 
@@ -174,189 +361,6 @@ body { font-family: 'Lora', serif; }
 }
 </style>
 
-<div class="create-product-wrapper">
-    <div class="container">
-        <div class="mb-4">
-            <a href="{{ route('admin.dashboard') }}" class="btn-back">
-                <i class="bi bi-arrow-left me-2"></i>Quay Lại Dashboard
-            </a>
-        </div>
-
-        <h1 class="page-title mb-4" style="font-size: 2rem; font-weight: 700; text-transform: uppercase;">
-            Thêm Sản Phẩm Mới
-        </h1>
-
-        @if($errors->any())
-            <div class="alert-danger">
-                <strong>Lỗi:</strong>
-                <ul class="mb-0 mt-2">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        <form action="{{ route('admin.products.store') }}" method="POST" id="createProductForm">
-            @csrf
-
-            {{-- ✨ INPUT ẨN ĐỂ LƯU URLs TỪ SUPABASE --}}
-            <input type="hidden" name="thumb_url" id="thumbUrl">
-            <input type="hidden" name="gallery_urls" id="galleryUrls">
-
-            {{-- THÔNG TIN CƠ BẢN --}}
-            <div class="form-section">
-                <h2 class="section-title">Thông Tin Cơ Bản</h2>
-
-                <div class="mb-3">
-                    <label class="form-label">Tên Sản Phẩm <span class="text-danger">*</span></label>
-                    <input type="text" name="name" class="form-control" required 
-                           value="{{ old('name') }}"
-                           placeholder="Ví dụ: Áo Thun Cotton Basic">
-                </div>
-
-                <div class="row g-3 mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Danh Mục <span class="text-danger">*</span></label>
-                        <select name="category_slug" id="categorySelect" class="form-select" required>
-                            <option value="">Chọn danh mục</option>
-                            @foreach(config('menu', []) as $catSlug => $catData)
-                                <option value="{{ $catSlug }}" {{ old('category_slug') == $catSlug ? 'selected' : '' }}>
-                                    {{ $catData['label'] }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Loại Sản Phẩm <span class="text-danger">*</span></label>
-                        <select name="subcategory_slug" id="subcategorySelect" class="form-select" required>
-                            <option value="">Chọn danh mục trước</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="row g-3 mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Giá Gốc (VNĐ) <span class="text-danger">*</span></label>
-                        <input type="number" name="price" class="form-control" required min="0" step="1000"
-                               value="{{ old('price') }}">
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Giá Sale (VNĐ)</label>
-                        <input type="number" name="sale_price" class="form-control" min="0" step="1000"
-                               value="{{ old('sale_price') }}">
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Mô Tả Ngắn</label>
-                    <textarea name="description" class="form-control" rows="3" 
-                              placeholder="Mô tả sơ lược hiển thị ở card">{{ old('description') }}</textarea>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Mô Tả Chi Tiết</label>
-                    <textarea name="long_description" class="form-control" rows="6" 
-                              placeholder="- Chất liệu:&#10;- Thiết kế:&#10;- Hướng dẫn bảo quản:">{{ old('long_description') }}</textarea>
-                </div>
-            </div>
-
-            {{-- MÀU SẮC --}}
-            <div class="form-section">
-                <h2 class="section-title">Màu Sắc</h2>
-                <div class="checkbox-grid">
-                    @foreach(config('color', []) as $colorName => $colorHex)
-                        <label class="checkbox-item">
-                            <input type="checkbox" name="colors[]" value="{{ $colorName }}"
-                                   {{ in_array($colorName, old('colors', [])) ? 'checked' : '' }}>
-                            <span class="color-dot" style="background: {{ $colorHex }};"></span>
-                            <span>{{ $colorName }}</span>
-                        </label>
-                    @endforeach
-                </div>
-            </div>
-
-            {{-- KÍCH THƯỚC --}}
-            <div class="form-section">
-                <h2 class="section-title">Kích Thước</h2>
-                <div class="checkbox-grid">
-                    @foreach(['S', 'M', 'L', 'XL', 'XXL', 'Free Size'] as $size)
-                        <label class="checkbox-item">
-                            <input type="checkbox" name="sizes[]" value="{{ $size }}"
-                                   {{ in_array($size, old('sizes', [])) ? 'checked' : '' }}>
-                            <span>{{ $size }}</span>
-                        </label>
-                    @endforeach
-                </div>
-            </div>
-
-            {{-- ✨ HÌNH ẢNH - UPLOAD SUPABASE --}}
-            <div class="form-section">
-                <h2 class="section-title">Hình Ảnh</h2>
-                
-                <div class="mb-3">
-                    <label class="form-label">Ảnh Đại Diện <span class="text-danger">*</span></label>
-                    <input type="file" class="form-control" accept="image/*" required id="imageInput">
-                    <small class="text-muted">Định dạng: JPG, PNG, WEBP. Tối đa 2MB</small>
-                </div>
-                
-                <div class="image-preview-box" id="imagePreview">
-                    <span class="text-muted">Chưa có ảnh</span>
-                </div>
-
-                <div class="mt-4">
-                    <label class="form-label">Album Ảnh Chi Tiết (Tùy chọn)</label>
-                    <input type="file" class="form-control" accept="image/*" multiple id="galleryInput">
-                    <small class="text-muted">Chọn nhiều ảnh. Mỗi ảnh tối đa 2MB</small>
-                    <div id="galleryStatus" class="mt-2 text-muted small"></div>
-                </div>
-            </div>
-
-            {{-- QUẢN LÝ KHO --}}
-            <div class="form-section">
-                <h2 class="section-title">Quản Lý Kho</h2>
-                
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="track_inventory" 
-                           id="trackInventory" checked>
-                    <label class="form-check-label" for="trackInventory">
-                        Theo dõi tồn kho
-                    </label>
-                </div>
-
-                <div id="inventoryInput" class="mb-3">
-                    <label class="form-label">Số Lượng Tổng</label>
-                    <input type="number" name="total_stock" class="form-control" min="0" 
-                           value="{{ old('total_stock', 100) }}">
-                    <small class="text-muted">
-                        Hệ thống sẽ tự động phân bổ đều cho các tổ hợp màu-size
-                    </small>
-                </div>
-            </div>
-
-            {{-- TAGS --}}
-            <div class="form-section">
-                <h2 class="section-title">Tùy Chọn Khác</h2>
-                
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="is_new_arrival" 
-                           id="isNewArrival" {{ old('is_new_arrival') ? 'checked' : '' }}>
-                    <label class="form-check-label" for="isNewArrival">
-                        Đánh dấu "Sản phẩm mới"
-                    </label>
-                </div>
-            </div>
-
-            {{-- SUBMIT --}}
-            <div class="form-section">
-                <button type="submit" class="btn-submit" id="submitBtn">
-                    <i class="bi bi-check-circle me-2"></i>LƯU SẢN PHẨM
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
 
 @push('scripts')
 <script>
@@ -385,7 +389,7 @@ document.getElementById('imageInput').addEventListener('change', async function(
         // Hiển thị trạng thái uploading
         preview.innerHTML = '<span class="upload-status uploading">⏳ Đang upload...</span>';
         
-        // Preview local
+        // 2. Hiển thị ảnh xem trước (Preview) ngay lập tức cho người dùng đỡ sốt ruột
         const reader = new FileReader();
         reader.onload = function(e) {
             preview.innerHTML = `
@@ -395,7 +399,7 @@ document.getElementById('imageInput').addEventListener('change', async function(
         };
         reader.readAsDataURL(file);
         
-        // ✅ Upload trực tiếp vào imgs/ (không dùng subfolder)
+        // Upload trực tiếp vào imgs/ 
         const fileName = `${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
         
         const { data, error } = await supabase.storage
@@ -417,14 +421,15 @@ document.getElementById('imageInput').addEventListener('change', async function(
             .from(BUCKET_NAME)
             .getPublicUrl(`imgs/${fileName}`);
         
-        // ✅ LƯU CHỈ TÊN FILE (không có prefix)
+        // 4. QUAN TRỌNG NHẤT:
+        // Sau khi upload thành công, lấy tên file điền vào "Túi Bí Mật"
         document.getElementById('thumbUrl').value = fileName;
         
         // Cập nhật trạng thái thành công
         preview.querySelector('.upload-status').className = 'upload-status success';
         preview.querySelector('.upload-status').textContent = '✅ Upload thành công';
         
-        console.log('✅ Uploaded thumb:', fileName);
+        console.log('✅ Uploaded thumb:', fileName); 
         console.log('📎 Public URL:', publicUrl);
         
         // Ẩn status sau 2 giây
@@ -446,13 +451,14 @@ document.getElementById('galleryInput').addEventListener('change', async functio
     if (files.length === 0) return;
     
     const statusDiv = document.getElementById('galleryStatus');
-    const uploadedFileNames = [];
+    const uploadedFileNames = []; // Tạo một cái giỏ rỗng để chứa tên các ảnh
     let successCount = 0;
     let failCount = 0;
     
     try {
         statusDiv.innerHTML = `<span class="text-warning">⏳ Đang upload ${files.length} ảnh...</span>`;
         
+        // Chạy vòng lặp qua từng tấm ảnh người dùng chọn
         for (let i = 0; i < files.length; i++) {
             const file = files[i];
             
@@ -462,7 +468,7 @@ document.getElementById('galleryInput').addEventListener('change', async functio
                 continue;
             }
             
-            // ✅ Upload trực tiếp vào imgs/
+            //  Upload trực tiếp vào imgs/
             const fileName = `${Date.now()}_${i}_${file.name.replace(/\s+/g, '_')}`;
             
             const { data, error } = await supabase.storage
@@ -478,7 +484,8 @@ document.getElementById('galleryInput').addEventListener('change', async functio
                 continue;
             }
             
-            // ✅ Chỉ lưu tên file (không có prefix)
+            // Chỉ lưu tên file
+            // Upload xong tấm nào, bỏ tên tấm đó vào giỏ
             uploadedFileNames.push(fileName);
             successCount++;
             
@@ -486,7 +493,11 @@ document.getElementById('galleryInput').addEventListener('change', async functio
             statusDiv.innerHTML = `<span class="text-info">⏳ Đã upload ${successCount}/${files.length} ảnh...</span>`;
         }
         
-        // ✅ LƯU DANH SÁCH TÊN FILE (JSON format)
+        // LƯU DANH SÁCH TÊN FILE (JSON format)
+        // QUAN TRỌNG:
+        // Biến cái giỏ (Mảng Array) thành một chuỗi văn bản (JSON String)
+        // Ví dụ: ["anh1.jpg", "anh2.jpg"] -> biến thành chữ -> '["anh1.jpg", "anh2.jpg"]'
+        // Rồi nhét vào "Túi Bí Mật" số 2 (#galleryUrls)
         document.getElementById('galleryUrls').value = JSON.stringify(uploadedFileNames);
         
         // Hiển thị kết quả
@@ -508,21 +519,24 @@ document.getElementById('galleryInput').addEventListener('change', async functio
 
 // 3. KIỂM TRA TRƯỚC KHI SUBMIT
 document.getElementById('createProductForm').addEventListener('submit', function(e) {
+    // Kiểm tra xem trong "Túi Bí Mật" đã có mã số ảnh chưa
     const thumbUrl = document.getElementById('thumbUrl').value;
     
     if (!thumbUrl) {
-        e.preventDefault();
+        // Nếu túi rỗng (tức là chưa upload xong hoặc chưa chọn ảnh)
+        e.preventDefault(); // CHẶN LẠI NGAY! Không cho gửi form đi.
         alert('⚠️ Vui lòng đợi ảnh đại diện upload xong!');
         return false;
     }
     
+    // Nếu OK hết, khóa nút lại để tránh bấm 2 lần
     const submitBtn = document.getElementById('submitBtn');
     submitBtn.disabled = true;
     submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Đang lưu vào database...';
 });
 
 // ==========================================
-// DYNAMIC SUBCATEGORY (Giữ nguyên)
+// DYNAMIC SUBCATEGORY 
 // ==========================================
 const menuConfig = @json(config('menu', []));
 const oldSubcategory = "{{ old('subcategory_slug') }}";

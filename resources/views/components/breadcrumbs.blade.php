@@ -13,7 +13,7 @@
                             </li>
                         @else
                             {{-- Mục cuối cùng (tên sản phẩm) --}}
-                            <li class="breadcrumb-item active" style="color: #122C4F " aria-current="page">
+                            <li class="breadcrumb-item active" aria-current="page">
                                 <strong class="small text-uppercase">{{ $name }}</strong>
                             </li>
                         @endif

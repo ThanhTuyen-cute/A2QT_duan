@@ -2,204 +2,50 @@
 
 @section('content')
 
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;600;700&display=swap');
+@php
+    use App\Helpers\ProductHelper;
+    use App\Models\Product; // Cần dùng để đếm số lượng sản phẩm bị ẩn
+@endphp
 
-body { font-family: 'Lora', serif; }
-
-.admin-products-wrapper {
-    background: #f4f5f7;
-    min-height: 100vh;
-    padding: 2rem 0;
-}
-
-.header-section {
-    background: white;
-    border-bottom: 2px solid #000;
-    padding: 2rem 0;
-    margin-bottom: 2rem;
-}
-
-.page-title {
-    font-size: 2rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-
-.filter-tabs {
-    display: flex;
-    gap: 1rem;
-    border-bottom: 2px solid #000;
-    padding: 0 0 1rem 0;
-    margin-bottom: 2rem;
-}
-
-.filter-tab {
-    padding: 0.75rem 2rem;
-    background: white;
-    border: 2px solid #000;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.3s;
-    text-decoration: none;
-    color: #000;
-}
-
-.filter-tab:hover { background: #000; color: white; }
-.filter-tab.active { background: #000; color: white; }
-
-.products-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.5rem;
-}
-
-.product-card-admin {
-    background: white;
-    border: 2px solid #000;
-    position: relative;
-    overflow: hidden;
-    transition: all 0.3s;
-}
-
-.product-card-admin:hover {
-    transform: translateY(-5px);
-    box-shadow: 5px 5px 0 rgba(0,0,0,1);
-}
-
-.product-image {
-    width: 100%;
-    height: 300px;
-    object-fit: cover;
-    border-bottom: 2px solid #000;
-}
-
-.product-info { padding: 1rem; }
-
-.product-name {
-    font-weight: 700;
-    font-size: 1.1rem;
-    margin-bottom: 0.5rem;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.product-price {
-    font-weight: 600;
-    color: #dc3545;
-    margin-bottom: 0.5rem;
-}
-
-.product-stock { font-size: 0.9rem; color: #6c757d; }
-
-.product-actions {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 1rem;
-}
-
-.btn-toggle-visibility, .btn-delete {
-    flex: 1;
-    padding: 0.5rem;
-    border: 2px solid #000;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.3s;
-    font-size: 0.85rem;
-}
-
-.btn-toggle-visibility {
-    background: white;
-    color: #000;
-}
-
-.btn-toggle-visibility:hover {
-    background: #000;
-    color: white;
-}
-
-.btn-delete {
-    background: #dc3545;
-    color: white;
-    border-color: #dc3545;
-}
-
-.btn-delete:hover {
-    background: #bb2d3b;
-}
-
-.product-hidden { opacity: 0.5; }
-
-.btn-back {
-    background: #000;
-    color: white;
-    padding: 0.75rem 1.5rem;
-    border: 2px solid #000;
-    font-weight: 700;
-    text-decoration: none;
-    display: inline-block;
-    transition: all 0.3s;
-}
-
-.btn-back:hover {
-    background: white;
-    color: #000;
-}
-
-.alert-success {
-    background: #d4edda;
-    border: 2px solid #28a745;
-    color: #155724;
-    padding: 1rem;
-    margin-bottom: 1rem;
-    font-weight: 600;
-}
-</style>
 
 <div class="admin-products-wrapper">
-    <div class="header-section">
-        <div class="container">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h1 class="page-title mb-0">Quản Lý Sản Phẩm</h1>
-                <a href="{{ route('admin.dashboard') }}" class="btn-back">
-                    <i class="bi bi-arrow-left me-2"></i>Quay Lại Dashboard
-                </a>
-            </div>
-        </div>
-    </div>
-
     <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 style="font-size: 2rem; font-weight: 700; text-transform: uppercase;">Quản Lý Sản Phẩm</h1>
+            <a href="{{ route('admin.dashboard') }}" class="btn-back">
+                <i class="bi bi-arrow-left me-2"></i>Quay Lại Dashboard
+            </a>
+        </div>
+
         @if(session('success'))
             <div class="alert-success">
                 <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
             </div>
         @endif
 
-        {{-- Filter Tabs --}}
+        {{-- PHẦN TABS LỌC --}}
         <div class="filter-tabs">
             <a href="{{ route('admin.products.manage', ['filter' => 'visible']) }}" 
-               class="filter-tab {{ $filter === 'visible' ? 'active' : '' }}">
-                Đang Hiển Thị ({{ \App\Models\Product::where('is_visible', true)->count() }})
+               class="{{ $filter == 'visible' ? 'active' : '' }}">
+                Sản Phẩm Đang Hiển Thị
             </a>
             <a href="{{ route('admin.products.manage', ['filter' => 'hidden']) }}" 
-               class="filter-tab {{ $filter === 'hidden' ? 'active' : '' }}">
-                Đã Ẩn ({{ \App\Models\Product::where('is_visible', false)->count() }})
-            </a>
-            <a href="{{ route('admin.products.manage', ['filter' => 'all']) }}" 
-               class="filter-tab {{ $filter === 'all' ? 'active' : '' }}">
-                Tất Cả ({{ \App\Models\Product::count() }})
+               class="{{ $filter == 'hidden' ? 'active' : '' }}">
+                Sản Phẩm Đã Bị Ẩn ({{ $filter == 'hidden' ? $products->total() : Product::where('is_visible', false)->count() }})
             </a>
         </div>
+        {{-- KẾT THÚC PHẦN TABS LỌC --}}
 
-        {{-- Product Grid --}}
         @if($products->count() > 0)
             <div class="products-grid">
                 @foreach($products as $product)
                     <div class="product-card-admin {{ !$product->is_visible ? 'product-hidden' : '' }}" 
-                         data-id="{{ $product->id }}">
+                         id="product-{{ $product->id }}"
+                         data-id="{{ $product->id }}"
+                         {{-- ĐÃ SỬA: Dùng data-detail-url và trỏ đến Public Detail Route --}}
+                         data-detail-url="{{ route('product.detail', $product->id . '-' . $product->slug) }}"
+                         {{-- ĐÃ SỬA: Đổi tên hàm --}}
+                         onclick="navigateToProductDetail(event, this)"> 
 
                         <img src="{{ \App\Helpers\ProductHelper::getImageUrl($product) }}" 
                              class="product-image" 
@@ -213,54 +59,188 @@ body { font-family: 'Lora', serif; }
                                     <del class="text-muted ms-2">{{ number_format($product->sale_price) }}đ</del>
                                 @endif
                             </div>
-                            <div class="product-stock">
+                            <div class="product-stock" id="stock-display-{{ $product->id }}">
                                 @if($product->track_inventory)
-                                    Kho: {{ array_sum($product->inventory ?? []) }} sản phẩm
+                                    <strong>Kho:</strong> <span class="stock-value">{{ $product->total_stock }}</span> sản phẩm
                                 @else
                                     Không theo dõi kho
                                 @endif
                             </div>
                             
-                            <div class="product-actions">
-                                <button class="btn-toggle-visibility" 
-                                        onclick="toggleVisibility({{ $product->id }}, {{ $product->is_visible ? 'true' : 'false' }})"
-                                        title="{{ $product->is_visible ? 'Ẩn sản phẩm' : 'Hiện sản phẩm' }}">
-                                    <i class="bi bi-{{ $product->is_visible ? 'eye-slash' : 'eye' }}"></i>
-                                    {{ $product->is_visible ? 'ẨN' : 'HIỆN' }}
-                                </button>
+                            {{-- Thêm onclick="event.stopPropagation();" để ngăn việc click vào nút hành động cũng chuyển hướng --}}
+                            <div class="product-actions" onclick="event.stopPropagation();">
+                                <a href="{{ route('admin.products.edit', $product->id) }}" 
+                                   class="btn-action" title="Chỉnh sửa">
+                                    <i class="bi bi-pencil"></i> SỬA
+                                </a>
                                 
-                                <button class="btn-delete" 
-                                        onclick="deleteProduct({{ $product->id }})"
-                                        title="Xóa sản phẩm">
-                                    <i class="bi bi-trash"></i>
-                                    XÓA
+                                @if($product->track_inventory)
+                                <button class="btn-action" 
+                                        onclick="toggleStockEditor({{ $product->id }})"
+                                        title="Cập nhật kho">
+                                    <i class="bi bi-box-seam"></i> KHO
+                                </button>
+                                @endif
+                                
+                                {{-- Nút Ẩn/Hiện --}}
+                                <button class="btn-action" 
+                                        onclick="toggleVisibility({{ $product->id }}, {{ $product->is_visible ? 'true' : 'false' }})"
+                                        title="{{ $product->is_visible ? 'Ẩn' : 'Hiện' }}">
+                                    <i class="bi bi-{{ $product->is_visible ? 'eye-slash' : 'eye' }}"></i>
                                 </button>
                             </div>
                         </div>
+
+                        {{-- PHẦN CẬP NHẬT KHO --}}
+                        @if($product->track_inventory)
+                        {{-- Thêm onclick="event.stopPropagation();" để ngăn việc click vào editor cũng chuyển hướng --}}
+                        <div class="stock-editor" id="stock-editor-{{ $product->id }}" onclick="event.stopPropagation();">
+                            <div class="qty-control">
+                                <button class="qty-btn" onclick="changeQty({{ $product->id }}, -10)">-10</button>
+                                <button class="qty-btn" onclick="changeQty({{ $product->id }}, -1)">-</button>
+                                <input type="number" 
+                                       class="qty-input" 
+                                       id="qty-input-{{ $product->id }}" 
+                                       value="{{ $product->total_stock }}"
+                                       min="0">
+                                <button class="qty-btn" onclick="changeQty({{ $product->id }}, 1)">+</button>
+                                <button class="qty-btn" onclick="changeQty({{ $product->id }}, 10)">+10</button>
+                            </div>
+                            <button class="btn-update-stock" onclick="updateStock({{ $product->id }})">
+                                <i class="bi bi-check-lg me-2"></i>CẬP NHẬT KHO
+                            </button>
+                        </div>
+                        @endif
                     </div>
                 @endforeach
             </div>
 
-            <div class="mt-4">
-                {{ $products->appends(['filter' => $filter])->links() }}
-            </div>
+            @if($products->hasPages())
+                <div class="mt-4">
+                    {{ $products->appends(['filter' => $filter])->links() }}
+                </div>
+@endif
         @else
             <div class="text-center py-5">
                 <i class="bi bi-inbox" style="font-size: 5rem; color: #ddd;"></i>
-                <p class="mt-3 text-muted">Không có sản phẩm nào</p>
+                <p class="mt-3 text-muted">
+                    @if ($filter == 'hidden')
+                        Tuyệt vời! Hiện không có sản phẩm nào bị ẩn.
+                    @else
+                        Không có sản phẩm nào đang hiển thị.
+                    @endif
+                </p>
             </div>
         @endif
     </div>
 </div>
 
+@push('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/admin-products.css') }}">
+@endpush
+
 @push('scripts')
 <script>
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 
+
+//  HÀM CHUYỂN HƯỚNG 
+function navigateToProductDetail(event, cardElement) {
+    // Lấy URL từ thuộc tính data-detail-url
+    const url = cardElement.getAttribute('data-detail-url'); 
+    if (url) {
+        window.location.href = url; 
+    }
+}
+
+// BẬT/TẮT PHẦN CHỈNH SỬA KHO
+function toggleStockEditor(productId) {
+    const editor = document.getElementById(`stock-editor-${productId}`);
+    const isActive = editor.classList.contains('active');
+    
+    // Đóng tất cả editor khác
+    document.querySelectorAll('.stock-editor').forEach(el => el.classList.remove('active'));
+    
+    // Bật/tắt editor hiện tại
+    if (!isActive) {
+        editor.classList.add('active');
+    }
+}
+
+// THAY ĐỔI SỐ LƯỢNG
+function changeQty(productId, delta) {
+    const input = document.getElementById(`qty-input-${productId}`);
+    let currentValue = parseInt(input.value) || 0;
+    let newValue = currentValue + delta;
+    
+    if (newValue < 0) newValue = 0;
+    
+    input.value = newValue;
+}
+
+// CẬP NHẬT KHO
+function updateStock(productId) {
+    const input = document.getElementById(`qty-input-${productId}`);
+    // 1. Lấy số lượng từ ô input
+    const newStock = parseInt(input.value);
+    
+    if (isNaN(newStock) || newStock < 0) {
+        alert('⚠️ Vui lòng nhập số lượng hợp lệ!');
+        return;
+    }
+    
+    if (!confirm(`Xác nhận cập nhật kho thành ${newStock} sản phẩm?`)) {
+        return;
+    }
+    
+    // 2. Gửi thư ngầm (fetch) về Server
+    fetch(`/admin/products/${productId}/update-stock`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': csrfToken
+        },
+        body: JSON.stringify({ new_total_stock: newStock })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) { 
+            alert('' + data.message);
+            
+            // Cập nhật hiển thị số lượng
+            const stockDisplay = document.querySelector(`#stock-display-${productId} .stock-value`);
+            if (stockDisplay) {
+                stockDisplay.textContent = data.new_total_stock;
+            }
+            
+            // Đóng editor
+            document.getElementById(`stock-editor-${productId}`).classList.remove('active');
+            
+            // Tải lại trang để cập nhật danh sách (vì trạng thái is_visible có thể thay đổi)
+            if (data.new_total_stock === 0 || '{{ $filter }}' != (data.new_total_stock > 0 ? 'visible' : 'hidden')) {
+                 setTimeout(() => location.reload(), 500);
+            }
+        } else {
+            alert('❌ ' + data.message);
+        }
+        //--> 3. Nếu Server bảo OK:
+             // - Cập nhật số hiển thị trên màn hình ngay lập tức (không cần load lại trang)
+             // - Đóng bảng chỉnh kho lại
+    })
+    .catch(err => {
+        console.error(err);
+        alert('❌ Lỗi kết nối server');
+    });
+}
+
+// ẨN/HIỆN SẢN PHẨM (giữ nguyên)
 function toggleVisibility(productId, isVisible) {
     const action = isVisible ? 'ẩn' : 'hiện';
     
+    // Hỏi xác nhận: "Bạn có chắc muốn ẩn không?"
     if (confirm(`Bạn có chắc muốn ${action} sản phẩm này?`)) {
+
+        // Gửi thư ngầm về Server báo đổi trạng thái
         fetch(`/admin/products/${productId}/toggle-visibility`, {
             method: 'POST',
             headers: {
@@ -271,7 +251,8 @@ function toggleVisibility(productId, isVisible) {
         .then(res => res.json())
         .then(data => {
             if (data.success) {
-                location.reload();
+                // Tự động load lại trang để chuyển sản phẩm sang tab tương ứng
+                location.reload(); 
             } else {
                 alert('Có lỗi xảy ra');
             }
@@ -280,33 +261,13 @@ function toggleVisibility(productId, isVisible) {
             console.error(err);
             alert('Lỗi kết nối');
         });
+        // Sau khi xong, Load lại trang (F5)
+            // Tại sao phải Load lại? 
+            // Vì nếu bạn ẩn sản phẩm, nó sẽ biến mất khỏi tab "Đang Hiện" và bay sang tab "Đã Ẩn".
+            // Việc load lại trang giúp cập nhật danh sách đúng nhất.
     }
 }
 
-function deleteProduct(productId) {
-    if (confirm('⚠️ BẠN CÓ CHẮC MUỐN XÓA SẢN PHẨM NÀY?\n\nHành động này không thể hoàn tác!')) {
-        fetch(`/admin/products/${productId}/delete`, {
-            method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': csrfToken
-            }
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                alert('✅ ' + data.message);
-                location.reload();
-            } else {
-                alert('❌ ' + data.message);
-            }
-        })
-        .catch(err => {
-            console.error(err);
-            alert('❌ Lỗi kết nối');
-        });
-    }
-}
 </script>
 @endpush
 
